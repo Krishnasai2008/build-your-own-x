@@ -176,7 +176,8 @@ function item(i){
   const tick=(k,label)=>`<label class="tick"><input type="checkbox" id="s-${k}" data-s="${k}" data-doc="${i.id}" ${d.s?.[k]?"checked":""} ${off()}><span>${label}</span></label>`;
   const note=(k,ph)=>`<textarea id="n-${k}" data-n="${k}" data-doc="${i.id}" aria-label="${esc(ph)}" placeholder="${esc(ph)}" ${off()}>${esc(d.n?.[k])}</textarea>`;
   const extra={predict:`<p>${esc(i.predict)}</p>`,build:isP(i)?`<ul class="plain">${i.do.map((x,n)=>`<li style="padding:0">${tick("m"+n,esc(x))}</li>`).join("")}</ul>`:"",break:`<p>${esc(i.break)}</p>`};
-  return `<div class="band wrap"><p>${esc(S[i.stage][0])} / ${kind(i)}</p><h1 style="margin:8px 0 14px">${esc(i.name)}</h1><p style="font-size:18px">${esc(i.idea)}</p><div style="max-width:520px;margin-top:22px">${bar(p.p)}<p class="small" style="margin-top:6px">${p.done?"Understood":`${p.a} of ${steps(i).length} steps, ${p.b} of ${i.q.length} questions`}</p></div></div>
+  return `<div class="band wrap"><p>${esc(S[i.stage][0])} / ${kind(i)}</p><h1 style="margin:8px 0 14px">${esc(i.name)}</h1><p style="font-size:18px">${esc(i.idea)}</p><div style="max-width:520px;margin-top:22px">${bar(p.p)}<p class="small" style="margin-top:6px">${p.done?"Understood":`${p.a} of ${steps(i).length} steps, ${p.b} of ${i.q.length} questions`}</p></div>
+  <div class="row" style="margin-top:20px"><button class="btn" id="coach" data-copy="${i.id}" data-kind="coach">Copy coach prompt</button><p class="small" style="flex:1 1 260px">Paste it into a new AI chat to work on this stop. It carries your progress and notes, so you can stop and pick up any time.</p></div><textarea id="coachout" readonly hidden aria-label="Coach prompt" style="color:var(--ink)"></textarea></div>
   <div class="wrap"><div class="two"><div>
   <section><h2>${isP(i)?"Work through it":"Practise"}</h2>${isP(i)?LOOP.map(l=>`<div class="step">${tick(l[0],`<b>${l[1]}</b>`)}<div class="in">${extra[l[0]]||`<p>${l[2]}</p>`}${note(l[0],l[3])}</div></div>`).join(""):i.do.map((x,n)=>tick("d"+n,esc(x))).join("")+note("own","Explain this topic in your own words, as if to a friend")}</section>
   ${i.lab?`<section><h2>Try it</h2><div data-lab="${i.lab}"></div></section>`:""}
@@ -184,7 +185,7 @@ function item(i){
   <aside><section><h2>What to learn</h2><ul class="plain">${i.learn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
   ${i.needs?`<section><h2>Know this first</h2><ul class="plain">${i.needs.map(x=>`<li><a href="#${x}">${esc(by[x].name)}</a>${prog(by[x]).done?` <span class="mute small">understood</span>`:""}</li>`).join("")}</ul></section>`:""}
   ${first?`<section><h2>Start with</h2><p><a href="${esc(first.u)}"><b>${esc(first.t)}</b></a></p><p class="mute small" style="margin-top:4px">${esc(first.l)}. Use it to check your thinking, not to copy from.</p></section>`:""}
-  <section><h2>Get examined</h2><p>Copy a prompt that makes an AI question you on this topic without giving answers away. It includes your notes.</p><button class="btn" id="copy" data-copy="${i.id}" style="margin-top:14px">Copy examiner prompt</button><textarea id="copyout" readonly hidden aria-label="Examiner prompt"></textarea></section></aside></div>
+  <section><h2>Get examined</h2><p>Copy a prompt that makes an AI question you on this topic without giving answers away. It includes your notes.</p><button class="btn" id="copy" data-copy="${i.id}" data-kind="examiner" style="margin-top:14px">Copy examiner prompt</button><textarea id="copyout" readonly hidden aria-label="Examiner prompt"></textarea></section></aside></div>
   ${list.length?`<section class="tuts"><h2>Tutorials in the repo (${list.length})</h2>${list.map(tut).join("")}</section>`:""}
   <div class="row" style="justify-content:space-between">${prev?`<a class="btn" href="#${prev.id}">Back: ${esc(prev.name)}</a>`:"<span></span>"}${nx?`<a class="btn" href="#${nx.id}">Next: ${esc(nx.name)}</a>`:""}</div></div>`}
 
@@ -260,8 +261,31 @@ main.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b
   else if(d.g||d.m){const k=d.g||d.m,c=k.lastIndexOf("-"),id=k.slice(0,c),n=k.slice(c+1);
     change(id,o=>{const l=o.q?.[n]?.l||0;(o.q??={})[n]=d.g?{l:l+1,due:midnight(DAYS[Math.min(l,4)])}:{l:0,due:midnight(1)}});open[k]=false;draw()}
   else if(d.clear){filters={s:"",l:"",c:"",d:""};draw()}
-  else if(d.copy){const t=prompt_(by[d.copy]);try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch{const o=$("#copyout");o.hidden=false;o.value=t;o.focus();o.select();b.textContent="Select and copy below"}setTimeout(()=>b.textContent="Copy examiner prompt",2500)}});
-function prompt_(i){const n=doc(i.id).n||{},w=Object.entries(n).filter(x=>x[1]?.trim()).map(([k,v])=>`${k==="own"?"My explanation":(LOOP.find(l=>l[0]===k)||[k,k])[1]}:\n${v.trim()}`).join("\n\n");
+  else if(d.copy){const coach=d.kind==="coach",t=(coach?coachPrompt:prompt_)(by[d.copy]);
+    try{await navigator.clipboard.writeText(t);b.textContent="Copied"}
+    catch{const o=$(coach?"#coachout":"#copyout");o.hidden=false;o.value=t;o.focus();o.select();b.textContent="Select and copy below"}
+    setTimeout(()=>b.textContent=`Copy ${d.kind} prompt`,2500)}});
+const notes=i=>Object.entries(doc(i.id).n||{}).filter(x=>x[1]?.trim()).map(([k,v])=>`${k==="own"?"My explanation":(LOOP.find(l=>l[0]===k)||[k,k])[1]}:\n${v.trim()}`).join("\n\n");
+function coachPrompt(i){const d=doc(i.id),w=notes(i),box=(k,t)=>`- [${d.s?.[k]?"x":" "}] ${t}`,miss=i.q.filter((_,n)=>!got(i,n)).map(q=>"- "+q[0]);
+  const work=isP(i)?LOOP.map(l=>box(l[0],l[1]+": "+(l[0]==="predict"?i.predict:l[0]==="break"?i.break:l[2]))+(l[0]==="build"?"\n"+i.do.map((x,n)=>"  "+box("m"+n,x)).join("\n"):"")).join("\n"):i.do.map((x,n)=>box("d"+n,x)).join("\n");
+  return `Be my coach for "${i.name}". I want to understand it from first principles, and I write the core code myself.
+
+The idea: ${i.idea}
+Topics: ${i.learn.join(", ")}.
+
+My progress (x means done):
+${work}
+
+How to work with me:
+- If you don't know my language and level yet, ask first.
+- Start at the first unfinished step. One step at a time.
+- Before I run or measure anything, make me state a prediction.
+- Review my code: point to where a problem is and ask what happens there. Don't rewrite it.
+- If I'm stuck, give the smallest useful hint. Give the full answer only if I ask for it twice.
+- You may write plumbing, such as test scaffolding and benchmarks, but not the core idea.
+- When I stop, sum up in a few lines I can paste into my notes: what I did, what I learned, what's next.
+${miss.length?`\nI should be able to answer these by the end. Don't answer them for me:\n${miss.join("\n")}\n`:""}${w?`\nMy notes so far:\n\n${w}\n`:""}`}
+function prompt_(i){const w=notes(i);
   return `Act as my examiner on "${i.name}". I'm learning it from first principles${isP(i)?" by building a small one myself":""}.
 
 Rules:
