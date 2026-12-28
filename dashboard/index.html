@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Build your own X tracker</title>
+<meta name="claude:search" content="A learning tracker for the build-your-own-x repository: 13 computer science foundations and 30 build projects in nine stages, with every tutorial from the README. A person ticks steps, writes predictions and explanations, answers self-test questions that return for spaced review, and plays with four small labs. Red band over a white timetable-style board. Also called a study roadmap, curriculum or course dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0a0a0a,#f4f4f4);--mute:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#d4d4d4,#383838);--soft:light-dark(#f1f1f1,#1c1c1c);--red:#e4002b;--redtext:light-dark(#c80026,#ff6178)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.wrap{padding-inline:max(16px,calc((100% - 1240px)/2),4vw)}
+h1,h2,h3,.num{font-stretch:112%;font-weight:800;line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:18px;line-height:1.2}
+p{margin:0;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.band :focus-visible{outline-color:#fff}
+nav{display:flex;gap:4px 22px;align-items:center;flex-wrap:wrap;border-top:8px solid var(--ink);padding-block:6px}
+nav a{min-height:44px;display:flex;align-items:center;text-decoration:none;font-weight:600}
+nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--red);text-underline-offset:8px}
+#save{margin-left:auto;font-size:14px;color:var(--mute)}
+.band{background:var(--red);color:#fff;padding-block:clamp(26px,4vw,48px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 48px;align-items:end}
+.big{font-size:clamp(84px,14vw,168px);line-height:.82;margin-top:24px}
+.big small{font-size:18px;font-weight:600;font-stretch:100%;letter-spacing:0;line-height:1.3;display:inline-block;margin-left:10px}
+.next{border-top:4px solid #fff;padding-top:14px;display:grid;gap:12px}
+.btn{min-height:44px;padding:9px 18px;border:2px solid var(--ink);background:none;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--soft)}.btn.solid{background:var(--ink);color:var(--bg)}
+.band .btn{border-color:#fff;background:#fff;color:#0a0a0a}.band .btn.line{background:none;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{height:8px;background:var(--line);display:block}.bar i{display:block;height:100%;background:var(--red)}
+.band .bar{background:#ffffff59}.band .bar i{background:#fff}
+main{padding-bottom:72px}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:end;padding-block:36px 20px}
+.seg{display:flex;border:2px solid var(--ink)}.seg button{border:0;background:none;min-height:42px;padding:6px 14px;font-weight:600}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stage{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px 24px;border-top:3px solid var(--ink);padding-block:18px 28px}
+.stage .num{font-size:60px}.stage .num span{font-size:22px;color:var(--mute)}
+.stops{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 20px;margin-top:14px}
+.stop{border-top:1px solid var(--line);padding:12px 0 14px;text-decoration:none;display:flex;flex-direction:column;gap:3px;min-height:92px}
+.stop b{line-height:1.25}.stop:hover b{text-decoration:underline}.stop span{font-size:14px;color:var(--mute)}.stop .bar{margin-top:auto}
+.stop.now{border-top:4px solid var(--red);padding-top:9px}.stop.done span{color:var(--redtext);font-weight:600}
+.mute{color:var(--mute)}.small{font-size:14px}
+.loop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;border-top:3px solid var(--ink);padding-top:18px}
+.loop p{font-size:15px;margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px 52px;padding-top:36px;align-items:start}
+section{margin-bottom:44px}section>h2{border-top:3px solid var(--ink);padding-top:14px;margin-bottom:14px}
+ul.plain{list-style:none;margin:0;padding:0}.plain li{border-top:1px solid var(--line);padding:9px 0}.plain li:first-child{border:0;padding-top:0}
+.step{border-top:1px solid var(--line);padding:16px 0}.step:first-of-type{border:0;padding-top:0}
+.tick{display:flex;gap:12px;align-items:flex-start;cursor:pointer;min-height:44px;padding-block:8px}
+.tick input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--ink);background:var(--bg);display:grid;place-items:center;cursor:pointer}
+.tick input:checked{background:var(--red);border-color:var(--red)}
+.tick input:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.tick input:disabled{opacity:.4}
+.step .in{padding-left:38px}
+textarea,input[type=search],select{width:100%;font-size:16px;border:1px solid var(--mute);background:var(--bg);padding:10px 12px;border-radius:0}
+textarea{min-height:76px;resize:vertical;margin-top:10px;display:block;field-sizing:content}
+.q{border-top:1px solid var(--line);padding:16px 0}.q:first-of-type{border:0;padding-top:0}.q>p{font-weight:600}
+.q .ans{font-weight:400;border-left:0;background:var(--soft);padding:12px 14px;margin-top:10px;max-width:none}.q .row{margin-top:12px}
+.tuts label{align-items:center}
+.t{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:4px 0}
+.t .tick{padding:9px}.t a{overflow-wrap:anywhere}.t>span{font-size:14px;color:var(--mute);text-align:right;max-width:120px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin-bottom:28px}.filters label{font-size:14px;font-weight:600}
+.lab{background:var(--soft);padding:20px}.lab h3{margin-bottom:6px}.lab p+*{margin-top:14px}
+.lab input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.g{display:grid;grid-template-columns:78px minmax(0,1fr) 104px;gap:10px;align-items:center;font-size:15px;padding:5px 0;font-variant-numeric:tabular-nums}.g>:last-child{text-align:right}
+.lab>label{display:block;margin-top:14px}.lab .tick{display:flex}.lab .arr+p,.lab .g+p{margin-top:12px}.cells{max-width:300px;margin-top:14px;display:grid;grid-template-columns:repeat(16,1fr);gap:2px}.cells i{aspect-ratio:1;background:var(--line)}.cells .h{background:var(--ink)}.cells .m{background:var(--red)}
+.arr{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.arr span{display:grid;place-items:center;min-height:42px;border:2px solid var(--ink);font-weight:600;background:var(--bg)}.arr .out{opacity:.28}.arr .mid{background:var(--red);color:#fff;border-color:var(--red)}
+.labs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.note{background:var(--soft);padding:12px 14px;margin-top:16px;max-width:none}
+[hidden]{display:none!important}
+@media(max-width:800px){.hero,.two,.labs{grid-template-columns:minmax(0,1fr)}.loop{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr);gap:8px}.filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}}
+@media(max-width:480px){.stops{grid-template-columns:repeat(2,minmax(0,1fr))}.step .in{padding-left:0}.t>span{max-width:76px}#save{margin-left:0}}
+</style></head><body>
+<header class="wrap"><nav aria-label="Main"><a href="#route">Route</a><a href="#review" id="nrev">Review</a><a href="#tutorials">Tutorials</a><a href="#labs">Labs</a><span id="save" role="status">Loading your progress…</span></nav></header>
+<main id="main"><div class="band wrap"><h1>Build your own X</h1></div></main>
+<script src="tutorials.js"></script><script src="content.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),main=$("#main"),I=window.ITEMS,S=window.STAGES,T=window.TUTORIALS;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const by=Object.fromEntries(I.map(i=>[i.id,i])),isP=i=>i.id[0]==="p";
+// Tutorial ids come from the URL, so reordering the README keeps ticks.
+T.forEach(t=>{let h=5381;for(const c of t.u)h=(h*33^c.charCodeAt(0))>>>0;t.id="t"+h.toString(36);t.doc=(I.find(i=>i.cat===t.c)||{id:"uncategorized"}).id});
+const LOOP=[
+["design","Design","Before you code, decide the data layout, what must always be true and what could go wrong.","Half a page: data layout, what must stay true, what could break"],
+["predict","Predict","Commit to a number before you measure. Being wrong is where you learn.","Your number, and why you believe it"],
+["build","Build","Write the core idea by hand. Let AI do the plumbing.","Link to your code, and decisions you made on the way"],
+["break","Break and measure","Profile it, crash it and feed it nonsense.","What you tried, what happened, the numbers you got"],
+["explain","Explain","Close the gap between what you predicted and what you saw.","Teach it to a friend: how it works, and why your prediction was off"]];
+const DAYS=[1,3,7,21,60];
+let state={},ready=false,open={},mode="",filters={s:"",l:"",c:"",d:""},all=true;
+try{all=localStorage.getItem("byox-all")!=="0"}catch{}
+
+/* ---- saving: one document per item, one write at a time ---- */
+let col=null;const dirty=new Set(),busy=new Set(),timers={};
+const say=t=>$("#save").textContent=t;
+const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+const doc=id=>state[id]||{};
+function change(id,fn,wait=0){
+  if(!ready)return;
+  const d=structuredClone(doc(id));fn(d);d.at=Date.now();state[id]=d;dirty.add(id);
+  ls("byox-draft-"+id,JSON.stringify(d));say("Saving…");
+  clearTimeout(timers[id]);timers[id]=setTimeout(flush,wait,id);
+}
+async function flush(id){
+  if(busy.has(id)||!dirty.has(id))return;
+  if(!col){dirty.delete(id);ls("byox-"+id,JSON.stringify(state[id]));ls("byox-draft-"+id,null);say("Saved in this browser");return}
+  busy.add(id);let bad=false;
+  try{dirty.delete(id);const d=state[id];
+    try{await col.doc(id).set(d)}catch(e){if(e?.code!=="unavailable")throw e;await new Promise(r=>setTimeout(r,800+Math.random()*900));await col.doc(id).set(d)}
+    if(!dirty.has(id))ls("byox-draft-"+id,null);
+  }catch{bad=true;dirty.add(id)}
+  busy.delete(id);
+  if(!bad&&dirty.has(id)){clearTimeout(timers[id]);timers[id]=setTimeout(flush,700,id)} // edited during the write
+  say(bad?"Not saved yet. Your next change tries again":dirty.size?"Saving…":"Saved");
+}
+const flushAll=()=>{for(const id of dirty)flush(id)};
+addEventListener("pagehide",flushAll);document.addEventListener("visibilitychange",()=>document.hidden&&flushAll());
+function drafts(){for(const id of [...I.map(i=>i.id),"uncategorized"]){const s=ls("byox-draft-"+id);if(!s)continue;
+  try{const d=JSON.parse(s);if((d.at||0)>(doc(id).at||0)){state[id]=d;dirty.add(id);flush(id)}else ls("byox-draft-"+id,null)}catch{ls("byox-draft-"+id,null)}}}
+function local(){for(const id of [...I.map(i=>i.id),"uncategorized"]){try{const d=JSON.parse(ls("byox-"+id));if(d)state[id]=d}catch{}}
+  ready=true;drafts();say("Saved in this browser only");draw()}
+async function boot(){
+  if(!window.claude?.use)return local();
+  const slow=setTimeout(()=>{if(!ready)say("Can't reach your saved progress yet. Still trying")},10000);
+  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]).catch(()=>[]);
+  const uid=db&&user?await user.id():null;
+  if(!uid){clearTimeout(slow);return local()}
+  col=db.collection("data/users/"+uid);
+  col.onSnapshot(s=>{
+    const seen={};s.docs.forEach(d=>seen[d.id]=d.data());
+    if(!s.metadata.fromCache)for(const id in state)if(!seen[id]&&!dirty.has(id)&&!busy.has(id))delete state[id];
+    let diff=false;for(const id in seen)if(!dirty.has(id)&&!busy.has(id)&&(seen[id].at||0)>=(state[id]?.at||0)){if(seen[id].at!==state[id]?.at)diff=true;state[id]=seen[id]}
+    if(!s.metadata.fromCache&&!ready){clearTimeout(slow);ready=true;drafts();say("Saved");diff=true}
+    if(diff&&!/TEXTAREA|SELECT/.test(document.activeElement?.tagName)&&document.activeElement?.type!=="search"&&document.activeElement?.type!=="range")draw();
+  },()=>{clearTimeout(slow);ready=false;say("Lost connection to your progress. Reopen the page to keep editing");draw()});
+}
+
+/* ---- progress ---- */
+const steps=i=>isP(i)?LOOP.map(l=>l[0]):i.do.map((_,n)=>"d"+n);
+const got=(i,n)=>doc(i.id).q?.[n]?.l>0;
+function prog(i){const st=steps(i),d=doc(i.id),a=st.filter(k=>d.s?.[k]).length,b=i.q.filter((_,n)=>got(i,n)).length;return{a,b,p:(a+b)/(st.length+i.q.length),done:a===st.length&&b===i.q.length}}
+const midnight=(n=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d.getTime()};
+const due=()=>I.flatMap(i=>i.q.map((q,n)=>({i,n,r:doc(i.id).q?.[n]}))).filter(x=>x.r&&x.r.due<=Date.now()).sort((a,b)=>a.r.due-b.r.due);
+const bar=p=>`<span class="bar"><i style="width:${Math.round(p*100)}%"></i></span>`;
+const off=()=>ready?"":"disabled";
+const kind=i=>isP(i)?`Project, ${i.size.toLowerCase()}`:"Foundation";
+const nextUp=()=>I.find(i=>(all||i.core)&&!prog(i).done)||I.find(i=>!prog(i).done);
+
+/* ---- views ---- */
+function route(){
+  const n=nextUp(),done=I.filter(i=>prog(i).done).length,rev=due().length,read=T.filter(t=>doc(t.doc).t?.[t.id]).length,np=n&&prog(n);
+  return `<div class="band wrap"><div class="hero"><div><h1>Build your own X</h1><div class="num big">${done}<small>of ${I.length} understood<br>${read} of ${T.length} tutorials done</small></div></div>
+  <div class="next">${n?`<p>${np.p?"Carry on with":"Next stop"}</p><h2>${esc(n.name)}</h2><p>${esc(n.idea)}</p>${bar(np.p)}<div class="row"><a class="btn" href="#${n.id}">${np.p?"Continue":"Start"}</a>${rev?`<a class="btn line" href="#review">Review ${rev} question${rev>1?"s":""}</a>`:""}</div>`:`<h2>Every stop is understood</h2><p>Keep the reviews going, or pick a second tutorial and rebuild a project in another language.</p>`}</div></div></div>
+  <div class="wrap"><div class="head"><div><h2>The route</h2><p class="mute">Each stage opens with the fundamentals its projects need.</p></div>
+  <div class="seg" role="group" aria-label="How much to show"><button id="core" data-all="0" aria-pressed="${!all}">Core ${I.filter(i=>i.core).length}</button><button id="every" data-all="1" aria-pressed="${all}">All ${I.length}</button></div></div>
+  ${S.map(([t,g],s)=>{const L=I.filter(i=>i.stage===s&&(all||i.core));if(!L.length)return"";const d=L.filter(i=>prog(i).done).length;
+    return `<div class="stage"><div class="num">${d}<span> of ${L.length}</span></div><div><h2>${t}</h2><p class="mute">${g}</p><div class="stops">${L.map(i=>{const p=prog(i);return `<a class="stop ${i===n?"now":""} ${p.done?"done":""}" href="#${i.id}"><b>${esc(i.name)}</b><span>${p.done?"Understood":kind(i)+(i.core?"":", optional")}</span>${bar(p.p)}</a>`}).join("")}</div></div></div>`}).join("")}
+  <div class="head"><h2>How to take on a project</h2></div><div class="loop">${LOOP.map(l=>`<div><h3>${l[1]}</h3><p>${l[2]}</p></div>`).join("")}</div>
+  <p class="mute" style="margin-top:22px">A stop counts as understood when its steps are ticked and you've answered all its questions from memory at least once.</p></div>`}
+
+function question(i,n,rev){
+  const k=i.id+"-"+n,r=doc(i.id).q?.[n],can=!r||r.due<=Date.now(),show=open[k];
+  const when=r&&(r.due<=Date.now()?"Due now":`Back on ${new Date(r.due).toLocaleDateString(undefined,{day:"numeric",month:"short"})}`);
+  return `<div class="q">${rev?`<a class="small" href="#${i.id}">${esc(i.name)}</a>`:""}<p>${esc(i.q[n][0])}</p>${show?`<p class="ans">${esc(i.q[n][1])}</p>`:""}
+  <div class="row">${show?(can?`<button class="btn solid" id="g-${k}" data-g="${k}" ${off()}>I had it</button><button class="btn" id="m-${k}" data-m="${k}" ${off()}>I missed it</button>`:`<button class="btn" id="o-${k}" data-o="${k}">Hide answer</button>`):`<button class="btn" id="o-${k}" data-o="${k}">Show answer</button>`}
+  ${r?`<span class="small mute">${r.l?"":"Missed last time. "}${when}</span>`:""}</div></div>`}
+
+function tut(t){return `<div class="t"><label class="tick"><input type="checkbox" id="${t.doc}-${t.id}" data-t="${t.id}" data-doc="${t.doc}" aria-label="Done: ${esc(t.t)}" ${doc(t.doc).t?.[t.id]?"checked":""} ${off()}></label><a href="${esc(t.u)}">${esc(t.t)}</a><span>${esc(t.l)}${t.k?", "+esc(t.k):""}</span></div>`}
+
+function item(i){
+  const d=doc(i.id),p=prog(i),list=T.filter(t=>t.c===i.cat),first=list.find(t=>t.t.includes(i.start)),prev=I[I.indexOf(i)-1],nx=I[I.indexOf(i)+1];
+  const tick=(k,label)=>`<label class="tick"><input type="checkbox" id="s-${k}" data-s="${k}" data-doc="${i.id}" ${d.s?.[k]?"checked":""} ${off()}><span>${label}</span></label>`;
+  const note=(k,ph)=>`<textarea id="n-${k}" data-n="${k}" data-doc="${i.id}" aria-label="${esc(ph)}" placeholder="${esc(ph)}" ${off()}>${esc(d.n?.[k])}</textarea>`;
+  const extra={predict:`<p>${esc(i.predict)}</p>`,build:isP(i)?`<ul class="plain">${i.do.map((x,n)=>`<li style="padding:0">${tick("m"+n,esc(x))}</li>`).join("")}</ul>`:"",break:`<p>${esc(i.break)}</p>`};
+  return `<div class="band wrap"><p>${esc(S[i.stage][0])} / ${kind(i)}</p><h1 style="margin:8px 0 14px">${esc(i.name)}</h1><p style="font-size:18px">${esc(i.idea)}</p><div style="max-width:520px;margin-top:22px">${bar(p.p)}<p class="small" style="margin-top:6px">${p.done?"Understood":`${p.a} of ${steps(i).length} steps, ${p.b} of ${i.q.length} questions`}</p></div></div>
+  <div class="wrap"><div class="two"><div>
+  <section><h2>${isP(i)?"Work through it":"Practise"}</h2>${isP(i)?LOOP.map(l=>`<div class="step">${tick(l[0],`<b>${l[1]}</b>`)}<div class="in">${extra[l[0]]||`<p>${l[2]}</p>`}${note(l[0],l[3])}</div></div>`).join(""):i.do.map((x,n)=>tick("d"+n,esc(x))).join("")+note("own","Explain this topic in your own words, as if to a friend")}</section>
+  ${i.lab?`<section><h2>Try it</h2><div data-lab="${i.lab}"></div></section>`:""}
+  <section><h2>Test yourself</h2><p class="mute" style="margin-bottom:16px">Answer out loud before you look. What you know comes back in days, then weeks.</p>${i.q.map((_,n)=>question(i,n)).join("")}</section></div>
+  <aside><section><h2>What to learn</h2><ul class="plain">${i.learn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
+  ${i.needs?`<section><h2>Know this first</h2><ul class="plain">${i.needs.map(x=>`<li><a href="#${x}">${esc(by[x].name)}</a>${prog(by[x]).done?` <span class="mute small">understood</span>`:""}</li>`).join("")}</ul></section>`:""}
+  ${first?`<section><h2>Start with</h2><p><a href="${esc(first.u)}"><b>${esc(first.t)}</b></a></p><p class="mute small" style="margin-top:4px">${esc(first.l)}. Use it to check your thinking, not to copy from.</p></section>`:""}
+  <section><h2>Get examined</h2><p>Copy a prompt that makes an AI question you on this topic without giving answers away. It includes your notes.</p><button class="btn" id="copy" data-copy="${i.id}" style="margin-top:14px">Copy examiner prompt</button><textarea id="copyout" readonly hidden aria-label="Examiner prompt"></textarea></section></aside></div>
+  ${list.length?`<section class="tuts"><h2>Tutorials in the repo (${list.length})</h2>${list.map(tut).join("")}</section>`:""}
+  <div class="row" style="justify-content:space-between">${prev?`<a class="btn" href="#${prev.id}">Back: ${esc(prev.name)}</a>`:"<span></span>"}${nx?`<a class="btn" href="#${nx.id}">Next: ${esc(nx.name)}</a>`:""}</div></div>`}
+
+function review(){const L=due(),seen=I.reduce((a,i)=>a+Object.keys(doc(i.id).q||{}).length,0),tot=I.reduce((a,i)=>a+i.q.length,0);
+  return `<div class="band wrap"><h1>${L.length?`${L.length} question${L.length>1?"s":""} due`:"Nothing due"}</h1><p style="margin-top:12px">${L.length?"Answer from memory first. Getting one wrong is useful: it comes back tomorrow.":seen?"You're up to date. Questions come back after 1, 3, 7, 21 and 60 days.":"Questions you answer on a stop come back here after 1, 3, 7, 21 and 60 days."}</p></div>
+  <div class="wrap" style="padding-top:32px">${L.slice(0,20).map(x=>question(x.i,x.n,1)).join("")}${L.length>20?`<p class="note">Showing the oldest 20. The rest appear as you answer.</p>`:""}<p class="mute" style="margin-top:20px">${seen} of ${tot} questions started.</p>${L.length?"":`<a class="btn solid" style="margin-top:16px" href="#${(nextUp()||I[0]).id}">Go to ${esc((nextUp()||I[0]).name)}</a>`}</div>`}
+
+const opts=(L,v,a)=>`<option value="">${a}</option>`+L.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+function tutorials(){
+  const langs=[...new Set(T.flatMap(t=>t.l.split(" / ")))].sort((a,b)=>a.localeCompare(b)),cats=[...new Set(T.map(t=>t.c))];
+  return `<div class="band wrap"><h1>All ${T.length} tutorials</h1><p style="margin-top:12px">Everything in the repo's README. One finished and explained beats five followed.</p></div><div class="wrap" style="padding-top:28px"><div class="filters">
+  <label>Search<input type="search" id="fs" data-f="s" value="${esc(filters.s)}"></label><label>Language<select id="fl" data-f="l">${opts(langs,filters.l,"Any")}</select></label><label>Project<select id="fc" data-f="c">${opts(cats,filters.c,"Any")}</select></label><label>Status<select id="fd" data-f="d">${opts(["To do","Done"],filters.d,"Any")}</select></label></div><div id="list" class="tuts"></div></div>`}
+function list(){
+  const s=filters.s.trim().toLowerCase(),L=T.filter(t=>(!s||(t.t+" "+t.c+" "+t.l).toLowerCase().includes(s))&&(!filters.l||t.l.split(" / ").includes(filters.l))&&(!filters.c||t.c===filters.c)&&(!filters.d||!!doc(t.doc).t?.[t.id]===(filters.d==="Done")));
+  const cats=[...new Set(L.map(t=>t.c))];
+  $("#list").innerHTML=L.length?`<p class="mute" style="margin-bottom:18px">${L.length} shown</p>`+cats.map(c=>{const i=I.find(x=>x.cat===c),R=L.filter(t=>t.c===c);return `<section><h2>${i?`<a href="#${i.id}">${esc(c)}</a>`:esc(c)}</h2>${R.map(tut).join("")}</section>`}).join(""):`<p>No tutorials match. Try a shorter search or another language.</p><button class="btn" id="clr" data-clear="1" style="margin-top:14px">Clear filters</button>`}
+
+/* ---- labs ---- */
+const fmt=x=>x.toLocaleString(undefined,{maximumFractionDigits:x<10?2:0});
+function time(l){ // l = log10 of nanoseconds
+  if(l>27)return"beyond the universe's age";const v=10**l;
+  for(const [u,n] of [["years",3.156e16],["days",8.64e13],["hours",3.6e12],["min",6e10],["s",1e9],["ms",1e6],["µs",1e3]])if(v>=n)return(v/n>=1e6?(v/n).toExponential(0).replace("e+","e"):fmt(v/n))+" "+u;return fmt(v)+" ns"}
+const LABS={
+growth(el){el.innerHTML=`<h3>How work grows</h3><p>One nanosecond per step. Move the size and watch which shapes survive.</p><label>Input size: <b id="gn"></b><input type="range" id="gr" min="1" max="9" step="1" value="6"></label><div id="gb"></div>`;
+  const go=()=>{const e=+el.querySelector("#gr").value,n=10**e,lg=Math.log2(n);el.querySelector("#gn").textContent=n.toLocaleString();
+    el.querySelector("#gb").innerHTML=[["log n",Math.log10(lg)],["n",e],["n log n",e+Math.log10(lg)],["n²",2*e],["2ⁿ",n*Math.log10(2)]].map(([t,l])=>`<div class="g"><b>${t}</b>${bar(Math.min(1,Math.max(.01,l/18)))}<span>${time(l)}</span></div>`).join("")+`<p class="small mute">Each bar is on a log scale: a little longer means many times slower.</p>`};
+  el.querySelector("#gr").oninput=go;go()},
+amdahl(el){el.innerHTML=`<h3>What a speed-up is worth</h3><p>Pick how much of the run one part takes, then how much faster you make it.</p><label>Share of the run: <b id="ap"></b><input type="range" id="ar" min="5" max="95" step="5" value="20"></label><label>That part gets faster by: <b id="as"></b><input type="range" id="at" min="1" max="100" value="10"></label><div id="ab"></div>`;
+  const go=()=>{const p=el.querySelector("#ar").value/100,s=+el.querySelector("#at").value,t=1-p+p/s;el.querySelector("#ap").textContent=Math.round(p*100)+"%";el.querySelector("#as").textContent=s+"×";
+    el.querySelector("#ab").innerHTML=`<div class="g"><b>Before</b>${bar(1)}<span>100%</span></div><div class="g"><b>After</b>${bar(t)}<span>${fmt(Math.round(t*100))}%</span></div><p><b>${(1/t).toFixed(2)}× faster overall.</b> Even at infinite speed this part can only give you ${(1/(1-p)).toFixed(2)}×.</p>`};
+  el.querySelectorAll("input").forEach(x=>x.oninput=go);go()},
+cache(el){el.innerHTML=`<h3>Rows, columns and the cache</h3><p>A 16 × 16 grid stored row by row. Eight neighbours share one cache line. Red had to be fetched from memory. The rest was already in the cache.</p><div class="row"><div class="seg" role="group" aria-label="Walk order"><button data-w="r" aria-pressed="true">By rows</button><button data-w="c" aria-pressed="false">By columns</button></div></div><label>Cache holds: <b id="cn"></b><input type="range" id="cr" min="2" max="24" step="2" value="8"></label><p id="ct"></p><div class="cells" id="cb"></div>`;
+  let w="r";const go=()=>{const cap=+el.querySelector("#cr").value,c=[],out=Array(256);let miss=0;
+    for(let a=0;a<16;a++)for(let b=0;b<16;b++){const k=w==="r"?a*16+b:b*16+a,l=k>>3,at=c.indexOf(l);if(at<0){miss++;out[k]="m";if(c.length===cap)c.shift()}else{out[k]="h";c.splice(at,1)}c.push(l)}
+    el.querySelector("#cn").textContent=cap+" lines";el.querySelector("#ct").innerHTML=`<b>${miss} of 256 reads miss</b> (${(miss/2.56).toFixed(1)}%).${w==="c"?cap<16?" A column touches 16 lines, more than fit, so each is gone before you return.":" All 16 lines of a column now fit, so columns cost the same as rows.":""}`;
+    el.querySelector("#cb").innerHTML=out.map(x=>`<i class="${x}"></i>`).join("");el.querySelectorAll("[data-w]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.w===w))};
+  el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{w=b.dataset.w;go()});el.querySelector("#cr").oninput=go;go()},
+search(el){const A=[2,5,8,12,16,23,29,34,41,47,52,58,63,71,80,94];
+  el.innerHTML=`<h3>An invariant you can watch</h3><p>Binary search promises: if the target exists, it is still in the bright cells. Step through, then switch on the bug.</p><div class="row"><label>Target <select id="bt" style="width:auto">${[...A,60].map(x=>`<option value="${x}" ${x===63?"selected":""}>${x}${x===60?" (not there)":""}</option>`).join("")}</select></label><button class="btn solid" id="bs">Step</button><button class="btn" id="br">Restart</button></div><label class="tick"><input type="checkbox" id="bb"><span>Plant a bug: write lo = mid, not lo = mid + 1</span></label><div class="arr" id="ba"></div><p id="bm" role="status" style="min-height:3em"></p>`;
+  const q=s=>el.querySelector(s);let lo,hi,mid,msg,end;
+  const show=()=>{q("#ba").innerHTML=A.map((x,k)=>`<span class="${k===mid?"mid":k<lo||k>=hi?"out":""}">${x}</span>`).join("");q("#bm").textContent=msg;q("#bs").disabled=end};
+  const reset=()=>{lo=0;hi=16;mid=-1;end=false;msg="16 cells could hold the target.";show()};
+  q("#bs").onclick=()=>{const t=+q("#bt").value,size=hi-lo;
+    if(lo>=hi){end=true;mid=-1;msg=A[lo]===t?`Found ${t} at index ${lo}.`:`${t} isn't in the array, and the invariant proves it.`;if(A[lo]===t){hi=lo+1;mid=lo}return show()}
+    mid=(lo+hi)>>1;const m=A[mid];if(m<t){lo=q("#bb").checked?mid:mid+1}else hi=mid;
+    if(hi-lo===size){end=true;msg=`Stuck. ${m} is below ${t}, but lo = mid didn't shrink the range. The invariant holds and the loop never ends.`}
+    else msg=`${m} ${m<t?"is below "+t+", so everything up to it is out":"is not below "+t+", so nothing after it can be the first match"}. ${hi-lo} left.`;show()};
+  q("#br").onclick=reset;q("#bt").onchange=reset;q("#bb").onchange=reset;reset()}};
+function labs(){return `<div class="band wrap"><h1>Labs</h1><p style="margin-top:12px">Predict what each one will show before you touch it.</p></div><div class="wrap" style="padding-top:32px"><div class="labs">${["search","growth","amdahl","cache"].map(l=>`<div data-lab="${l}"></div>`).join("")}</div></div>`}
+
+/* ---- drawing and events ---- */
+let last="";
+function draw(){
+  const h=location.hash.slice(1),v=by[h]?h:["review","tutorials","labs"].includes(h)?h:"route",moved=v!==last;
+  const f=document.activeElement?.id,y=scrollY;if(moved){open={};last=v}
+  main.innerHTML=by[v]?item(by[v]):{route,review,tutorials,labs}[v]();
+  if(v==="tutorials")list();
+  main.querySelectorAll("[data-lab]").forEach(e=>{e.className="lab";LABS[e.dataset.lab](e)});
+  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  nav();if(moved)scrollTo(0,0);else{scrollTo(0,y);if(f)document.getElementById(f)?.focus({preventScroll:true})}
+}
+const nav=()=>{const n=due().length;$("#nrev").textContent=n?`Review (${n})`:"Review"};
+addEventListener("hashchange",draw);
+main.addEventListener("change",e=>{const x=e.target,d=x.dataset;
+  if(d.s)change(d.doc,o=>{(o.s??={})[d.s]=x.checked});
+  else if(d.t){change(d.doc,o=>{o.t??={};if(x.checked)o.t[d.t]=1;else delete o.t[d.t]});return}
+  else if(d.f){filters[d.f]=x.value;list();return}else return;draw()});
+main.addEventListener("input",e=>{const x=e.target,d=x.dataset;
+  if(d.n)change(d.doc,o=>{(o.n??={})[d.n]=x.value},700);else if(d.f==="s"){filters.s=x.value;list()}});
+main.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.all){all=d.all==="1";ls("byox-all",d.all);draw()}
+  else if(d.o){open[d.o]=!open[d.o];draw()}
+  else if(d.g||d.m){const k=d.g||d.m,c=k.lastIndexOf("-"),id=k.slice(0,c),n=k.slice(c+1);
+    change(id,o=>{const l=o.q?.[n]?.l||0;(o.q??={})[n]=d.g?{l:l+1,due:midnight(DAYS[Math.min(l,4)])}:{l:0,due:midnight(1)}});open[k]=false;draw()}
+  else if(d.clear){filters={s:"",l:"",c:"",d:""};draw()}
+  else if(d.copy){const t=prompt_(by[d.copy]);try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch{const o=$("#copyout");o.hidden=false;o.value=t;o.focus();o.select();b.textContent="Select and copy below"}setTimeout(()=>b.textContent="Copy examiner prompt",2500)}});
+function prompt_(i){const n=doc(i.id).n||{},w=Object.entries(n).filter(x=>x[1]?.trim()).map(([k,v])=>`${k==="own"?"My explanation":(LOOP.find(l=>l[0]===k)||[k,k])[1]}:\n${v.trim()}`).join("\n\n");
+  return `Act as my examiner on "${i.name}". I'm learning it from first principles${isP(i)?" by building a small one myself":""}.
+
+Rules:
+- Ask one question at a time and wait for my answer.
+- Start easy, then go deeper: why it works, what it costs, when it breaks.
+- Don't give me the answer. If I'm stuck, give the smallest useful hint.
+- If I'm wrong, give an example that shows the problem and let me fix it.
+- After eight questions, list what I understand, what I don't, and one exercise for my weakest point.
+
+Cover: ${i.learn.join(", ")}.
+${w?`\nThese are my notes. Look for mistakes and gaps, and ask about them.\n\n${w}\n`:""}`}
+draw();boot();
+}
+</script></body></html>
