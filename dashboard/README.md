@@ -8,4 +8,6 @@ A learning route through this repo: 13 computer science foundations, 30 projects
 - To move to another device or browser, use the **Backup** page: copy a backup there, then paste it into the other copy.
 - Keep the file in one place. Some browsers tie saved progress to where the file is.
 
+**To host it from your own fork, so it opens on any device:** in the fork's Settings, open Pages, choose "Deploy from a branch", pick the branch that holds this folder and `/ (root)`, then save. The address is `https://<your-username>.github.io/build-your-own-x/`. The page is public; progress stays in each visitor's browser.
+
 **To change it:** edit `index.html` (the page) or `content.js` (the route, questions and answers), then run `python3 dashboard/sync.py`. That also picks up new tutorials from the main README.
