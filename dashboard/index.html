@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Build your own X tracker</title>
-<meta name="claude:search" content="A learning tracker for the build-your-own-x repository: 13 computer science foundations and 30 build projects in nine stages, with every tutorial from the README. A person ticks steps, writes predictions and explanations, answers self-test questions that return for spaced review, and plays with four small labs. Red band over a white timetable-style board. Also called a study roadmap, curriculum or course dashboard.">
+<meta name="claude:search" content="A learning tracker for the build-your-own-x repository: 13 computer science foundations and 30 build projects in nine stages, with every tutorial from the README. It works without an account, and progress can be moved between copies. A person ticks steps, writes predictions and explanations, answers self-test questions that return for spaced review, and plays with four small labs. Red band over a white timetable-style board. Also called a study roadmap, curriculum or course dashboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
 <style>
@@ -74,7 +74,7 @@ textarea{min-height:76px;resize:vertical;margin-top:10px;display:block;field-siz
 @media(max-width:800px){.hero,.two,.labs{grid-template-columns:minmax(0,1fr)}.loop{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr);gap:8px}.filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}}
 @media(max-width:480px){.stops{grid-template-columns:repeat(2,minmax(0,1fr))}.step .in{padding-left:0}.t>span{max-width:76px}#save{margin-left:0}}
 </style></head><body>
-<header class="wrap"><nav aria-label="Main"><a href="#route">Route</a><a href="#review" id="nrev">Review</a><a href="#tutorials">Tutorials</a><a href="#labs">Labs</a><span id="save" role="status">Loading your progress…</span></nav></header>
+<header class="wrap"><nav aria-label="Main"><a href="#route">Route</a><a href="#review" id="nrev">Review</a><a href="#tutorials">Tutorials</a><a href="#labs">Labs</a><a href="#backup">Backup</a><button id="solo" class="btn" hidden>Use without an account</button><span id="save" role="status">Loading your progress…</span></nav></header>
 <main id="main"><div class="band wrap"><h1>Build your own X</h1></div></main>
 <script src="tutorials.js"></script><script src="content.js"></script>
 <script>
@@ -107,36 +107,77 @@ function change(id,fn,wait=0){
 }
 async function flush(id){
   if(busy.has(id)||!dirty.has(id))return;
-  if(!col){dirty.delete(id);ls("byox-"+id,JSON.stringify(state[id]));ls("byox-draft-"+id,null);say("Saved in this browser");return}
+  if(!col){dirty.delete(id);ls("byox-"+id,JSON.stringify(state[id]));ls("byox-draft-"+id,null);say(localMsg());return}
   busy.add(id);let bad=false;
   try{dirty.delete(id);const d=state[id];
-    try{await col.doc(id).set(d)}catch(e){if(e?.code!=="unavailable")throw e;await new Promise(r=>setTimeout(r,800+Math.random()*900));await col.doc(id).set(d)}
+    const c=col;try{await c.doc(id).set(d)}catch(e){if(e?.code!=="unavailable")throw e;await new Promise(r=>setTimeout(r,800+Math.random()*900));await col.doc(id).set(d)}
     if(!dirty.has(id))ls("byox-draft-"+id,null);
-  }catch{bad=true;dirty.add(id)}
+  }catch(e){bad=true;dirty.add(id);
+    if(e?.code==="invalid_argument"){busy.delete(id);return goLocal()}} // this visitor may not write here
   busy.delete(id);
   if(!bad&&dirty.has(id)){clearTimeout(timers[id]);timers[id]=setTimeout(flush,700,id)} // edited during the write
   say(bad?"Not saved yet. Your next change tries again":dirty.size?"Saving…":"Saved");
 }
 const flushAll=()=>{for(const id of dirty)flush(id)};
 addEventListener("pagehide",flushAll);document.addEventListener("visibilitychange",()=>document.hidden&&flushAll());
-function drafts(){for(const id of [...I.map(i=>i.id),"uncategorized"]){const s=ls("byox-draft-"+id);if(!s)continue;
+function drafts(){for(const id of IDS){const s=ls("byox-draft-"+id);if(!s)continue;
   try{const d=JSON.parse(s);if((d.at||0)>(doc(id).at||0)){state[id]=d;dirty.add(id);flush(id)}else ls("byox-draft-"+id,null)}catch{ls("byox-draft-"+id,null)}}}
-function local(){for(const id of [...I.map(i=>i.id),"uncategorized"]){try{const d=JSON.parse(ls("byox-"+id));if(d)state[id]=d}catch{}}
-  ready=true;drafts();say("Saved in this browser only");draw()}
+const IDS=[...I.map(i=>i.id),"uncategorized"];
+const canStore=(()=>{ls("byox-probe","1");const ok=ls("byox-probe")==="1";ls("byox-probe",null);return ok})();
+const stored=()=>{const o={};for(const id of IDS){try{const d=JSON.parse(ls("byox-"+id));if(d)o[id]=d}catch{}}return o};
+const localMsg=()=>canStore?"Saved in this browser":"This browser blocks saving. Copy a backup before you leave";
+let run=0,stop=null;
+function local(){run++;stop?.();stop=null;col=null;$("#solo").hidden=true;Object.assign(state,stored());ready=true;drafts();say(localMsg());draw()}
+// Keep using this browser from now on, and carry over whatever is on screen.
+function goLocal(){ls("byox-mode","local");const now=state;state={};run++;stop?.();stop=null;col=null;merge(stored(),false);merge(now,false);
+  for(const id in state){ls("byox-"+id,JSON.stringify(state[id]));ls("byox-draft-"+id,null);dirty.delete(id)}
+  ready=true;$("#solo").hidden=true;say(localMsg());if(!/TEXTAREA/.test(document.activeElement?.tagName))draw()}
+
+/* ---- moving progress between copies ---- */
+const obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{};
+function clean(d){d=obj(d);const o={at:+d.at||0,s:{},t:{},n:{},q:{}};
+  for(const k in obj(d.s))o.s[k]=!!d.s[k];for(const k in obj(d.t))o.t[k]=d.t[k]?1:0;for(const k in obj(d.n))o.n[k]=String(d.n[k]??"");
+  for(const k in obj(d.q)){const r=obj(d.q[k]);o.q[k]={l:Math.max(0,Math.floor(+r.l||0)),due:+r.due||0}}return o}
+// Newer wins where both copies have something. Nothing that only one copy has is lost.
+function merge(docs,save=true){let n=0;for(const id of IDS){if(!docs[id])continue;const x=clean(docs[id]),y=clean(state[id]),[a,b]=x.at>y.at?[y,x]:[x,y];
+  const m={at:b.at,s:{...a.s,...b.s},t:{...a.t,...b.t},q:{...a.q,...b.q},n:{...a.n}};for(const k in b.n)if(b.n[k].trim()||!m.n[k])m.n[k]=b.n[k];
+  n++;if(save)change(id,d=>{for(const k in d)delete d[k];Object.assign(d,m)});else state[id]=m}return n}
+const pack=()=>JSON.stringify({app:"byox",v:1,docs:state});
+function restore(text){let d;try{d=JSON.parse(text)}catch{return"That isn't a complete backup. Copy all of it and try again."}
+  if(d?.app!=="byox"||!d.docs)return"That isn't a backup from this tracker.";
+  const n=merge(obj(d.docs));return n?`Added progress for ${n} stop${n>1?"s":""}.`:"That backup has no progress in it."}
+let told="";
+function backup(){const solo=!window.claude?.use,other=col?Object.keys(stored()).length:0;
+  return `<div class="band wrap"><h1>Backup and move</h1><p style="margin-top:12px">${col?"Your progress is saved privately to your Claude account.":canStore?"Your progress is saved in this browser, on this device. Clearing the browser's site data erases it, so take a backup now and then.":"This browser blocks saving, so progress is lost when you close the page. Copy a backup first."}</p></div>
+  <div class="wrap"><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><section><h2>Take a backup</h2><p>It holds your ticks, notes and review dates. Anyone you give it to can read your notes.</p><div class="row" style="margin-top:14px"><button class="btn solid" id="bcopy" data-b="copy" ${off()}>Copy backup</button>${solo?`<button class="btn" id="bfile" data-b="file" ${off()}>Download file</button>`:""}</div><textarea id="bout" readonly hidden aria-label="Your backup"></textarea></section>
+  <section><h2>Bring one in</h2><p>Use this to move to another device, account or copy. It adds to what is here. Where both have something, the newer one wins.</p><textarea id="bin" aria-label="Paste a backup" placeholder="Paste a backup here" ${off()}></textarea><div class="row" style="margin-top:12px"><button class="btn solid" id="badd" data-b="add" ${off()}>Add this progress</button><label class="btn" style="cursor:pointer">Choose a file<input type="file" id="bpick" accept=".json,application/json,text/plain" style="position:absolute;opacity:0;width:1px" ${off()}></label></div><p id="bmsg" role="status" style="margin-top:12px;font-weight:600">${esc(told)}</p></section></div>
+  ${other?`<section><h2>Progress in this browser</h2><p>This browser also holds progress for ${other} stop${other>1?"s":""}, made without your account.</p><button class="btn" id="bmine" data-b="mine" style="margin-top:14px">Add it to my account</button></section>`:""}
+  ${!solo&&!col&&ready?`<section><h2>Save to a Claude account</h2><p>If you're signed in and allowed to save here, your progress can follow you between devices.</p><button class="btn" id="bacc" data-b="account" style="margin-top:14px">Try account saving</button></section>`:""}</div>`}
+async function backupClick(b){const k=b.dataset.b;
+  if(k==="copy"){try{await navigator.clipboard.writeText(pack());b.textContent="Copied"}catch{const o=$("#bout");o.hidden=false;o.value=pack();o.focus();o.select();b.textContent="Select and copy below"}setTimeout(()=>b.textContent="Copy backup",2500);return}
+  if(k==="file"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pack()],{type:"application/json"}));a.download="build-your-own-x-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return}
+  if(k==="account"){ls("byox-mode",null);state={};ready=false;say("Loading your progress…");boot();draw();return}
+  if(k==="add"){const text=$("#bin").value;told=text.trim()?restore(text):"Paste a backup first.";if(!/^Added/.test(told)){$("#bmsg").textContent=told;return}}
+  if(k==="mine")told=`Added progress for ${merge(stored())} stops.`;
+  draw();told=""}
+
 async function boot(){
-  if(!window.claude?.use)return local();
-  const slow=setTimeout(()=>{if(!ready)say("Can't reach your saved progress yet. Still trying")},10000);
+  if(!window.claude?.use||ls("byox-mode")==="local")return local();
+  const me=++run;
+  const slow=setTimeout(()=>{if(!ready&&me===run){say("Still looking for your saved progress");$("#solo").hidden=false}},6000);
   const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]).catch(()=>[]);
   const uid=db&&user?await user.id():null;
+  if(me!==run)return clearTimeout(slow);
   if(!uid){clearTimeout(slow);return local()}
   col=db.collection("data/users/"+uid);
-  col.onSnapshot(s=>{
+  stop=col.onSnapshot(s=>{
+    if(me!==run)return;
     const seen={};s.docs.forEach(d=>seen[d.id]=d.data());
     if(!s.metadata.fromCache)for(const id in state)if(!seen[id]&&!dirty.has(id)&&!busy.has(id))delete state[id];
     let diff=false;for(const id in seen)if(!dirty.has(id)&&!busy.has(id)&&(seen[id].at||0)>=(state[id]?.at||0)){if(seen[id].at!==state[id]?.at)diff=true;state[id]=seen[id]}
-    if(!s.metadata.fromCache&&!ready){clearTimeout(slow);ready=true;drafts();say("Saved");diff=true}
+    if(!s.metadata.fromCache&&!ready){clearTimeout(slow);ready=true;$("#solo").hidden=true;drafts();say("Saved");diff=true}
     if(diff&&!/TEXTAREA|SELECT/.test(document.activeElement?.tagName)&&document.activeElement?.type!=="search"&&document.activeElement?.type!=="range")draw();
-  },()=>{clearTimeout(slow);ready=false;say("Lost connection to your progress. Reopen the page to keep editing");draw()});
+  },()=>{if(me!==run)return;clearTimeout(slow);ready=false;say("Lost connection to your progress. Reopen the page to keep editing");draw()});
 }
 
 /* ---- progress ---- */
@@ -239,9 +280,9 @@ function labs(){return `<div class="band wrap"><h1>Labs</h1><p style="margin-top
 /* ---- drawing and events ---- */
 let last="";
 function draw(){
-  const h=location.hash.slice(1),v=by[h]?h:["review","tutorials","labs"].includes(h)?h:"route",moved=v!==last;
+  const h=location.hash.slice(1),v=by[h]?h:["review","tutorials","labs","backup"].includes(h)?h:"route",moved=v!==last;
   const f=document.activeElement?.id,y=scrollY;if(moved){open={};last=v}
-  main.innerHTML=by[v]?item(by[v]):{route,review,tutorials,labs}[v]();
+  main.innerHTML=by[v]?item(by[v]):{route,review,tutorials,labs,backup}[v]();
   if(v==="tutorials")list();
   main.querySelectorAll("[data-lab]").forEach(e=>{e.className="lab";LABS[e.dataset.lab](e)});
   document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
@@ -249,9 +290,11 @@ function draw(){
 }
 const nav=()=>{const n=due().length;$("#nrev").textContent=n?`Review (${n})`:"Review"};
 addEventListener("hashchange",draw);
-main.addEventListener("change",e=>{const x=e.target,d=x.dataset;
+$("#solo").onclick=()=>goLocal();
+main.addEventListener("change",async e=>{const x=e.target,d=x.dataset;
+  if(x.id==="bpick"){if(!x.files[0])return;told=restore(await x.files[0].text());draw();told="";return}
   if(d.s)change(d.doc,o=>{(o.s??={})[d.s]=x.checked});
-  else if(d.t){change(d.doc,o=>{o.t??={};if(x.checked)o.t[d.t]=1;else delete o.t[d.t]});return}
+  else if(d.t){change(d.doc,o=>{o.t??={};if(x.checked)o.t[d.t]=1;else o.t[d.t]=0});return}
   else if(d.f){filters[d.f]=x.value;list();return}else return;draw()});
 main.addEventListener("input",e=>{const x=e.target,d=x.dataset;
   if(d.n)change(d.doc,o=>{(o.n??={})[d.n]=x.value},700);else if(d.f==="s"){filters.s=x.value;list()}});
@@ -260,6 +303,7 @@ main.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b
   else if(d.o){open[d.o]=!open[d.o];draw()}
   else if(d.g||d.m){const k=d.g||d.m,c=k.lastIndexOf("-"),id=k.slice(0,c),n=k.slice(c+1);
     change(id,o=>{const l=o.q?.[n]?.l||0;(o.q??={})[n]=d.g?{l:l+1,due:midnight(DAYS[Math.min(l,4)])}:{l:0,due:midnight(1)}});open[k]=false;draw()}
+  else if(d.b)backupClick(b)
   else if(d.clear){filters={s:"",l:"",c:"",d:""};draw()}
   else if(d.copy){const coach=d.kind==="coach",t=(coach?coachPrompt:prompt_)(by[d.copy]);
     try{await navigator.clipboard.writeText(t);b.textContent="Copied"}

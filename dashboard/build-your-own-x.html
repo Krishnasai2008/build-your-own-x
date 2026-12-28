@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Build your own X tracker</title>
+<meta name="claude:search" content="A learning tracker for the build-your-own-x repository: 13 computer science foundations and 30 build projects in nine stages, with every tutorial from the README. It works without an account, and progress can be moved between copies. A person ticks steps, writes predictions and explanations, answers self-test questions that return for spaced review, and plays with four small labs. Red band over a white timetable-style board. Also called a study roadmap, curriculum or course dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0a0a0a,#f4f4f4);--mute:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#d4d4d4,#383838);--soft:light-dark(#f1f1f1,#1c1c1c);--red:#e4002b;--redtext:light-dark(#c80026,#ff6178)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.wrap{padding-inline:max(16px,calc((100% - 1240px)/2),4vw)}
+h1,h2,h3,.num{font-stretch:112%;font-weight:800;line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:18px;line-height:1.2}
+p{margin:0;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.band :focus-visible{outline-color:#fff}
+nav{display:flex;gap:4px 22px;align-items:center;flex-wrap:wrap;border-top:8px solid var(--ink);padding-block:6px}
+nav a{min-height:44px;display:flex;align-items:center;text-decoration:none;font-weight:600}
+nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--red);text-underline-offset:8px}
+#save{margin-left:auto;font-size:14px;color:var(--mute)}
+.band{background:var(--red);color:#fff;padding-block:clamp(26px,4vw,48px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 48px;align-items:end}
+.big{font-size:clamp(84px,14vw,168px);line-height:.82;margin-top:24px}
+.big small{font-size:18px;font-weight:600;font-stretch:100%;letter-spacing:0;line-height:1.3;display:inline-block;margin-left:10px}
+.next{border-top:4px solid #fff;padding-top:14px;display:grid;gap:12px}
+.btn{min-height:44px;padding:9px 18px;border:2px solid var(--ink);background:none;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--soft)}.btn.solid{background:var(--ink);color:var(--bg)}
+.band .btn{border-color:#fff;background:#fff;color:#0a0a0a}.band .btn.line{background:none;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{height:8px;background:var(--line);display:block}.bar i{display:block;height:100%;background:var(--red)}
+.band .bar{background:#ffffff59}.band .bar i{background:#fff}
+main{padding-bottom:72px}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:end;padding-block:36px 20px}
+.seg{display:flex;border:2px solid var(--ink)}.seg button{border:0;background:none;min-height:42px;padding:6px 14px;font-weight:600}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stage{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px 24px;border-top:3px solid var(--ink);padding-block:18px 28px}
+.stage .num{font-size:60px}.stage .num span{font-size:22px;color:var(--mute)}
+.stops{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 20px;margin-top:14px}
+.stop{border-top:1px solid var(--line);padding:12px 0 14px;text-decoration:none;display:flex;flex-direction:column;gap:3px;min-height:92px}
+.stop b{line-height:1.25}.stop:hover b{text-decoration:underline}.stop span{font-size:14px;color:var(--mute)}.stop .bar{margin-top:auto}
+.stop.now{border-top:4px solid var(--red);padding-top:9px}.stop.done span{color:var(--redtext);font-weight:600}
+.mute{color:var(--mute)}.small{font-size:14px}
+.loop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;border-top:3px solid var(--ink);padding-top:18px}
+.loop p{font-size:15px;margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px 52px;padding-top:36px;align-items:start}
+section{margin-bottom:44px}section>h2{border-top:3px solid var(--ink);padding-top:14px;margin-bottom:14px}
+ul.plain{list-style:none;margin:0;padding:0}.plain li{border-top:1px solid var(--line);padding:9px 0}.plain li:first-child{border:0;padding-top:0}
+.step{border-top:1px solid var(--line);padding:16px 0}.step:first-of-type{border:0;padding-top:0}
+.tick{display:flex;gap:12px;align-items:flex-start;cursor:pointer;min-height:44px;padding-block:8px}
+.tick input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--ink);background:var(--bg);display:grid;place-items:center;cursor:pointer}
+.tick input:checked{background:var(--red);border-color:var(--red)}
+.tick input:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.tick input:disabled{opacity:.4}
+.step .in{padding-left:38px}
+textarea,input[type=search],select{width:100%;font-size:16px;border:1px solid var(--mute);background:var(--bg);padding:10px 12px;border-radius:0}
+textarea{min-height:76px;resize:vertical;margin-top:10px;display:block;field-sizing:content}
+.q{border-top:1px solid var(--line);padding:16px 0}.q:first-of-type{border:0;padding-top:0}.q>p{font-weight:600}
+.q .ans{font-weight:400;border-left:0;background:var(--soft);padding:12px 14px;margin-top:10px;max-width:none}.q .row{margin-top:12px}
+.tuts label{align-items:center}
+.t{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:4px 0}
+.t .tick{padding:9px}.t a{overflow-wrap:anywhere}.t>span{font-size:14px;color:var(--mute);text-align:right;max-width:120px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin-bottom:28px}.filters label{font-size:14px;font-weight:600}
+.lab{background:var(--soft);padding:20px}.lab h3{margin-bottom:6px}.lab p+*{margin-top:14px}
+.lab input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.g{display:grid;grid-template-columns:78px minmax(0,1fr) 104px;gap:10px;align-items:center;font-size:15px;padding:5px 0;font-variant-numeric:tabular-nums}.g>:last-child{text-align:right}
+.lab>label{display:block;margin-top:14px}.lab .tick{display:flex}.lab .arr+p,.lab .g+p{margin-top:12px}.cells{max-width:300px;margin-top:14px;display:grid;grid-template-columns:repeat(16,1fr);gap:2px}.cells i{aspect-ratio:1;background:var(--line)}.cells .h{background:var(--ink)}.cells .m{background:var(--red)}
+.arr{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.arr span{display:grid;place-items:center;min-height:42px;border:2px solid var(--ink);font-weight:600;background:var(--bg)}.arr .out{opacity:.28}.arr .mid{background:var(--red);color:#fff;border-color:var(--red)}
+.labs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.note{background:var(--soft);padding:12px 14px;margin-top:16px;max-width:none}
+[hidden]{display:none!important}
+@media(max-width:800px){.hero,.two,.labs{grid-template-columns:minmax(0,1fr)}.loop{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr);gap:8px}.filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}}
+@media(max-width:480px){.stops{grid-template-columns:repeat(2,minmax(0,1fr))}.step .in{padding-left:0}.t>span{max-width:76px}#save{margin-left:0}}
+</style></head><body>
+<header class="wrap"><nav aria-label="Main"><a href="#route">Route</a><a href="#review" id="nrev">Review</a><a href="#tutorials">Tutorials</a><a href="#labs">Labs</a><a href="#backup">Backup</a><button id="solo" class="btn" hidden>Use without an account</button><span id="save" role="status">Loading your progress…</span></nav></header>
+<main id="main"><div class="band wrap"><h1>Build your own X</h1></div></main>
+<script>
+// Generated from README.md by sync.py. Do not edit.
+window.TUTORIALS = [
+{"c": "Distributed Systems", "l": "Java", "t": "Building Your Own Kafka-like System From Scratch: A Step-by-Step Guide", "u": "https://github.com/buildthingsuseful/build-your-own-kafka", "k": ""},
+{"c": "3D Renderer", "l": "C++", "t": "Introduction to Ray Tracing: a Simple Method for Creating 3D Images", "u": "https://www.scratchapixel.com/lessons/3d-basic-rendering/introduction-to-ray-tracing/how-does-it-work", "k": ""},
+{"c": "3D Renderer", "l": "C++", "t": "How OpenGL works: software rendering in 500 lines of code", "u": "https://github.com/ssloy/tinyrenderer/wiki", "k": ""},
+{"c": "3D Renderer", "l": "C++", "t": "Raycasting engine of Wolfenstein 3D", "u": "http://lodev.org/cgtutor/raycasting.html", "k": ""},
+{"c": "3D Renderer", "l": "C++", "t": "Physically Based Rendering:From Theory To Implementation", "u": "http://www.pbr-book.org/", "k": ""},
+{"c": "3D Renderer", "l": "C++", "t": "Ray Tracing in One Weekend", "u": "https://raytracing.github.io/books/RayTracingInOneWeekend.html", "k": ""},
+{"c": "3D Renderer", "l": "C++", "t": "Rasterization: a Practical Implementation", "u": "https://www.scratchapixel.com/lessons/3d-basic-rendering/rasterization-practical-implementation/overview-rasterization-algorithm", "k": ""},
+{"c": "3D Renderer", "l": "C# / TypeScript / JavaScript", "t": "Learning how to write a 3D soft engine from scratch in C#, TypeScript or JavaScript", "u": "https://www.davrous.com/2013/06/13/tutorial-series-learning-how-to-write-a-3d-soft-engine-from-scratch-in-c-typescript-or-javascript/", "k": ""},
+{"c": "3D Renderer", "l": "Java / JavaScript", "t": "Build your own 3D renderer", "u": "https://avik-das.github.io/build-your-own-raytracer/", "k": ""},
+{"c": "3D Renderer", "l": "Java", "t": "How to create your own simple 3D render engine in pure Java", "u": "http://blog.rogach.org/2015/08/how-to-create-your-own-simple-3d-render.html", "k": ""},
+{"c": "3D Renderer", "l": "JavaScript / Pseudocode", "t": "Computer Graphics from scratch", "u": "http://www.gabrielgambetta.com/computer-graphics-from-scratch/introduction.html", "k": ""},
+{"c": "3D Renderer", "l": "Python", "t": "A 3D Modeller", "u": "http://aosabook.org/en/500L/a-3d-modeller.html", "k": ""},
+{"c": "AI Model", "l": "Python", "t": "A Large Language Model (LLM)", "u": "https://github.com/rasbt/LLMs-from-scratch", "k": ""},
+{"c": "AI Model", "l": "Python", "t": "Diffusion Models for Image Generation", "u": "https://huggingface.co/learn/diffusion-course/en/unit1/3", "k": ""},
+{"c": "AI Model", "l": "Python", "t": "RAG for Document Search", "u": "https://github.com/langchain-ai/rag-from-scratch", "k": ""},
+{"c": "Augmented Reality", "l": "C#", "t": "How To: Augmented Reality App Tutorial for Beginners with Vuforia and Unity 3D", "u": "https://www.youtube.com/watch?v=uXNjNcqW4kY", "k": "video"},
+{"c": "Augmented Reality", "l": "C#", "t": "How To Unity ARCore", "u": "https://www.youtube.com/playlist?list=PLKIKuXdn4ZMjuUAtdQfK1vwTZPQn_rgSv", "k": "video"},
+{"c": "Augmented Reality", "l": "C#", "t": "AR Portal Tutorial with Unity", "u": "https://www.youtube.com/playlist?list=PLPCqNOwwN794Gz5fzUSi1p4OqLU0HTmvn", "k": "video"},
+{"c": "Augmented Reality", "l": "C#", "t": "How to create a Dragon in Augmented Reality in Unity ARCore", "u": "https://www.youtube.com/watch?v=qTSDPkPyPqs", "k": "video"},
+{"c": "Augmented Reality", "l": "C#", "t": "How to Augmented Reality AR Tutorial: ARKit Portal to the Upside Down", "u": "https://www.youtube.com/watch?v=Z5AmqMuNi08", "k": "video"},
+{"c": "Augmented Reality", "l": "Python", "t": "Augmented Reality with Python and OpenCV", "u": "https://bitesofcode.wordpress.com/2017/09/12/augmented-reality-with-python-and-opencv-part-1/", "k": ""},
+{"c": "BitTorrent Client", "l": "C#", "t": "Building a BitTorrent client from scratch in C#", "u": "https://www.seanjoflynn.com/research/bittorrent.html", "k": ""},
+{"c": "BitTorrent Client", "l": "Go", "t": "Building a BitTorrent client from the ground up in Go", "u": "https://blog.jse.li/posts/torrent/", "k": ""},
+{"c": "BitTorrent Client", "l": "Nim", "t": "Writing a Bencode Parser", "u": "https://xmonader.github.io/nimdays/day02_bencode.html", "k": ""},
+{"c": "BitTorrent Client", "l": "Node.js", "t": "Write your own bittorrent client", "u": "https://allenkim67.github.io/programming/2016/05/04/how-to-make-your-own-bittorrent-client.html", "k": ""},
+{"c": "BitTorrent Client", "l": "Python", "t": "A BitTorrent client in Python 3.5", "u": "http://markuseliasson.se/article/bittorrent-in-python/", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "ATS", "t": "Functional Blockchain", "u": "https://beta.observablehq.com/@galletti94/functional-blockchain", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Crystal", "t": "Write your own blockchain and PoW algorithm using Crystal", "u": "https://medium.com/@bradford_hamilton/write-your-own-blockchain-and-pow-algorithm-using-crystal-d53d5d9d0c52", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Go", "t": "Building Blockchain in Go", "u": "https://jeiwan.net/posts/building-blockchain-in-go-part-1/", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Go", "t": "Code your own blockchain in less than 200 lines of Go", "u": "https://medium.com/@mycoralhealth/code-your-own-blockchain-in-less-than-200-lines-of-go-e296282bcffc", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Java", "t": "Creating Your First Blockchain with Java", "u": "https://medium.com/programmers-blockchain/create-simple-blockchain-java-tutorial-from-scratch-6eeed3cb03fa", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "JavaScript", "t": "A cryptocurrency implementation in less than 1500 lines of code", "u": "https://github.com/conradoqg/naivecoin", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "JavaScript", "t": "Build your own Blockchain in JavaScript", "u": "https://github.com/nambrot/blockchain-in-js", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "JavaScript", "t": "Learn & Build a JavaScript Blockchain", "u": "https://medium.com/digital-alchemy-holdings/learn-build-a-javascript-blockchain-part-1-ca61c285821e", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "JavaScript", "t": "Creating a blockchain with JavaScript", "u": "https://github.com/SavjeeTutorials/SavjeeCoin", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "JavaScript", "t": "How To Launch Your Own Production-Ready Cryptocurrency", "u": "https://hackernoon.com/how-to-launch-your-own-production-ready-cryptocurrency-ab97cb773371", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "JavaScript", "t": "Writing a Blockchain in Node.js", "u": "https://www.smashingmagazine.com/2020/02/cryptocurrency-blockchain-node-js/", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Kotlin", "t": "Let’s implement a cryptocurrency in Kotlin", "u": "https://medium.com/@vasilyf/lets-implement-a-cryptocurrency-in-kotlin-part-1-blockchain-8704069f8580", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Python", "t": "Learn Blockchains by Building One", "u": "https://hackernoon.com/learn-blockchains-by-building-one-117428612f46", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Python", "t": "Build your own blockchain: a Python tutorial", "u": "http://ecomunsing.com/build-your-own-blockchain", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Python", "t": "A Practical Introduction to Blockchain with Python", "u": "http://adilmoujahid.com/posts/2018/03/intro-blockchain-bitcoin-python/", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Python", "t": "Let’s Build the Tiniest Blockchain", "u": "https://medium.com/crypto-currently/lets-build-the-tiniest-blockchain-e70965a248b", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Ruby", "t": "Programming Blockchains Step-by-Step (Manuscripts Book Edition)", "u": "https://github.com/yukimotopress/programming-blockchains-step-by-step", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Scala", "t": "How to build a simple actor-based blockchain", "u": "https://medium.freecodecamp.org/how-to-build-a-simple-actor-based-blockchain-aac1e996c177", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "TypeScript", "t": "Naivecoin: a tutorial for building a cryptocurrency", "u": "https://lhartikk.github.io/", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "TypeScript", "t": "NaivecoinStake: a tutorial for building a cryptocurrency with the Proof of Stake consensus", "u": "https://naivecoinstake.learn.uno/", "k": ""},
+{"c": "Blockchain / Cryptocurrency", "l": "Rust", "t": "Building A Blockchain in Rust & Substrate", "u": "https://hackernoon.com/building-a-blockchain-in-rust-and-substrate-a-step-by-step-guide-for-developers-kc223ybp", "k": ""},
+{"c": "Bot", "l": "Haskell", "t": "Roll your own IRC bot", "u": "https://wiki.haskell.org/Roll_your_own_IRC_bot", "k": ""},
+{"c": "Bot", "l": "Node.js", "t": "Creating a Simple Facebook Messenger AI Bot with API.ai in Node.js", "u": "https://tutorials.botsfloor.com/creating-a-simple-facebook-messenger-ai-bot-with-api-ai-in-node-js-50ae2fa5c80d", "k": ""},
+{"c": "Bot", "l": "Node.js", "t": "How to make a responsive telegram bot", "u": "https://www.sohamkamani.com/blog/2016/09/21/making-a-telegram-bot/", "k": ""},
+{"c": "Bot", "l": "Node.js", "t": "Create a Discord bot", "u": "https://discordjs.guide/", "k": ""},
+{"c": "Bot", "l": "Node.js", "t": "gifbot - Building a GitHub App", "u": "https://blog.scottlogic.com/2017/05/22/gifbot-github-integration.html", "k": ""},
+{"c": "Bot", "l": "Node.js", "t": "Building A Simple AI Chatbot With Web Speech API And Node.js", "u": "https://www.smashingmagazine.com/2017/08/ai-chatbot-web-speech-api-node-js/", "k": ""},
+{"c": "Bot", "l": "Python", "t": "How to Build Your First Slack Bot with Python", "u": "https://www.fullstackpython.com/blog/build-first-slack-bot-python.html", "k": ""},
+{"c": "Bot", "l": "Python", "t": "How to build a Slack Bot with Python using Slack Events API & Django under 20 minute", "u": "https://medium.com/freehunch/how-to-build-a-slack-bot-with-python-using-slack-events-api-django-under-20-minute-code-included-269c3a9bf64e", "k": ""},
+{"c": "Bot", "l": "Python", "t": "Build a Reddit Bot", "u": "https://pythonforengineers.com/blog/build-a-reddit-bot-part-1/", "k": ""},
+{"c": "Bot", "l": "Python", "t": "How To Make A Reddit Bot", "u": "https://www.youtube.com/watch?v=krTUf7BpTc0", "k": "video"},
+{"c": "Bot", "l": "Python", "t": "How To Create a Telegram Bot Using Python", "u": "https://www.freecodecamp.org/news/how-to-create-a-telegram-bot-using-python/", "k": ""},
+{"c": "Bot", "l": "Python", "t": "Create a Twitter Bot in Python Using Tweepy", "u": "https://medium.freecodecamp.org/creating-a-twitter-bot-in-python-with-tweepy-ac524157a607", "k": ""},
+{"c": "Bot", "l": "Python", "t": "Creating Reddit Bot with Python & PRAW", "u": "https://www.youtube.com/playlist?list=PLIFBTFgFpoJ9vmYYlfxRFV6U_XhG-4fpP", "k": "video"},
+{"c": "Bot", "l": "R", "t": "Build A Cryptocurrency Trading Bot with R", "u": "https://towardsdatascience.com/build-a-cryptocurrency-trading-bot-with-r-1445c429e1b1", "k": ""},
+{"c": "Bot", "l": "Rust", "t": "A bot for Starcraft in Rust, C or any other language", "u": "https://habr.com/en/post/436254/", "k": ""},
+{"c": "Command-Line Tool", "l": "Go", "t": "Visualize your local git contributions with Go", "u": "https://flaviocopes.com/go-git-contributions/", "k": ""},
+{"c": "Command-Line Tool", "l": "Go", "t": "Build a command line app with Go: lolcat", "u": "https://flaviocopes.com/go-tutorial-lolcat/", "k": ""},
+{"c": "Command-Line Tool", "l": "Go", "t": "Building a cli command with Go: cowsay", "u": "https://flaviocopes.com/go-tutorial-cowsay/", "k": ""},
+{"c": "Command-Line Tool", "l": "Go", "t": "Go CLI tutorial: fortune clone", "u": "https://flaviocopes.com/go-tutorial-fortune/", "k": ""},
+{"c": "Command-Line Tool", "l": "Nim", "t": "Writing a stow alternative to manage dotfiles", "u": "https://xmonader.github.io/nimdays/day06_nistow.html", "k": ""},
+{"c": "Command-Line Tool", "l": "Node.js", "t": "Create a CLI tool in Javascript", "u": "https://citw.dev/tutorial/create-your-own-cli-tool", "k": ""},
+{"c": "Command-Line Tool", "l": "Rust", "t": "Command line apps in Rust", "u": "https://rust-cli.github.io/book/index.html", "k": ""},
+{"c": "Command-Line Tool", "l": "Rust", "t": "Writing a Command Line Tool in Rust", "u": "https://mattgathu.dev/2017/08/29/writing-cli-app-rust.html", "k": ""},
+{"c": "Command-Line Tool", "l": "Zig", "t": "Build Your Own CLI App in Zig from Scratch", "u": "https://rebuild-x.github.io/docs/#/./zig/terminal/cli", "k": ""},
+{"c": "Database", "l": "C", "t": "Let's Build a Simple Database", "u": "https://cstack.github.io/db_tutorial/", "k": ""},
+{"c": "Database", "l": "C++", "t": "Build Your Own Redis from Scratch", "u": "https://build-your-own.org/redis", "k": ""},
+{"c": "Database", "l": "C#", "t": "Build Your Own Database", "u": "https://www.codeproject.com/Articles/1029838/Build-Your-Own-Database", "k": ""},
+{"c": "Database", "l": "Clojure", "t": "An Archaeology-Inspired Database", "u": "http://aosabook.org/en/500L/an-archaeology-inspired-database.html", "k": ""},
+{"c": "Database", "l": "Crystal", "t": "Why you should build your own NoSQL Database", "u": "https://medium.com/@marceloboeira/why-you-should-build-your-own-nosql-database-9bbba42039f5", "k": ""},
+{"c": "Database", "l": "Go", "t": "Build Your Own Database from Scratch: From B+Tree To SQL in 3000 Lines", "u": "https://build-your-own.org/database/", "k": ""},
+{"c": "Database", "l": "Go", "t": "Code a database in 45 steps: a series of test-driven small coding puzzles", "u": "https://trialofcode.org/database/", "k": ""},
+{"c": "Database", "l": "Go", "t": "Build Your Own Redis from Scratch", "u": "https://www.build-redis-from-scratch.dev/", "k": ""},
+{"c": "Database", "l": "JavaScript", "t": "Dagoba: an in-memory graph database", "u": "http://aosabook.org/en/500L/dagoba-an-in-memory-graph-database.html", "k": ""},
+{"c": "Database", "l": "Python", "t": "DBDB: Dog Bed Database", "u": "http://aosabook.org/en/500L/dbdb-dog-bed-database.html", "k": ""},
+{"c": "Database", "l": "Python", "t": "Write your own miniature Redis with Python", "u": "http://charlesleifer.com/blog/building-a-simple-redis-server-with-python/", "k": ""},
+{"c": "Database", "l": "Ruby", "t": "Build your own fast, persistent KV store in Ruby", "u": "https://dineshgowda.com/posts/build-your-own-persistent-kv-store/", "k": ""},
+{"c": "Database", "l": "Rust", "t": "Build your own Redis client and server", "u": "https://tokio.rs/tokio/tutorial/setup", "k": ""},
+{"c": "Docker", "l": "C", "t": "Linux containers in 500 lines of code", "u": "https://blog.lizzie.io/linux-containers-in-500-loc.html", "k": ""},
+{"c": "Docker", "l": "Go", "t": "Build Your Own Container Using Less than 100 Lines of Go", "u": "https://www.infoq.com/articles/build-a-container-golang", "k": ""},
+{"c": "Docker", "l": "Go", "t": "Building a container from scratch in Go", "u": "https://www.youtube.com/watch?v=8fi7uSYlOdc", "k": "video"},
+{"c": "Docker", "l": "Python", "t": "A workshop on Linux containers: Rebuild Docker from Scratch", "u": "https://github.com/Fewbytes/rubber-docker", "k": ""},
+{"c": "Docker", "l": "Python", "t": "A proof-of-concept imitation of Docker, written in 100% Python", "u": "https://github.com/tonybaloney/mocker", "k": ""},
+{"c": "Docker", "l": "Shell", "t": "Docker implemented in around 100 lines of bash", "u": "https://github.com/p8952/bocker", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "C", "t": "Home-grown bytecode interpreters", "u": "https://medium.com/bumble-tech/home-grown-bytecode-interpreters-51e12d59b25c", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "C", "t": "Virtual machine in C", "u": "http://web.archive.org/web/20200121100942/https://blog.felixangell.com/virtual-machine-in-c/", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "C", "t": "Write your Own Virtual Machine", "u": "https://justinmeiners.github.io/lc3-vm/", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "C", "t": "Writing a Game Boy emulator, Cinoop", "u": "https://cturt.github.io/cinoop.html", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "C++", "t": "How to write an emulator (CHIP-8 interpreter)", "u": "http://www.multigesture.net/articles/how-to-write-an-emulator-chip-8-interpreter/", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "C++", "t": "Emulation tutorial (CHIP-8 interpreter)", "u": "http://www.codeslinger.co.uk/pages/projects/chip8.html", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "C++", "t": "Emulation tutorial (GameBoy emulator)", "u": "http://www.codeslinger.co.uk/pages/projects/gameboy.html", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "C++", "t": "Emulation tutorial (Master System emulator)", "u": "http://www.codeslinger.co.uk/pages/projects/mastersystem/memory.html", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "C++", "t": "NES Emulator From Scratch", "u": "https://www.youtube.com/playlist?list=PLrOv9FMX8xJHqMvSGB_9G9nZZ_4IgteYf", "k": "video"},
+{"c": "Emulator / Virtual Machine", "l": "Common Lisp", "t": "CHIP-8 in Common Lisp", "u": "http://stevelosh.com/blog/2016/12/chip8-cpu/", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "JavaScript", "t": "GameBoy Emulation in JavaScript", "u": "http://imrannazar.com/GameBoy-Emulation-in-JavaScript", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "Python", "t": "Emulation Basics: Write your own Chip 8 Emulator/Interpreter", "u": "http://omokute.blogspot.com.br/2012/06/emulation-basics-write-your-own-chip-8.html", "k": ""},
+{"c": "Emulator / Virtual Machine", "l": "Rust", "t": "0dmg: Learning Rust by building a partial Game Boy emulator", "u": "https://jeremybanks.github.io/0dmg/", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "WTF is JSX (Let's Build a JSX Renderer)", "u": "https://jasonformat.com/wtf-is-jsx/", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "A DIY guide to build your own React", "u": "https://github.com/hexacta/didact", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "Building React From Scratch", "u": "https://www.youtube.com/watch?v=_MAD4Oly9yg", "k": "video"},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "Gooact: React in 160 lines of JavaScript", "u": "https://medium.com/@sweetpalma/gooact-react-in-160-lines-of-javascript-44e0742ad60f", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "Learn how React Reconciler package works by building your own lightweight React DOM", "u": "https://hackernoon.com/learn-you-some-custom-react-renderers-aed7164a4199", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "Build Yourself a Redux", "u": "https://zapier.com/engineering/how-to-build-redux/", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "Let’s Write Redux!", "u": "https://www.jamasoftware.com/blog/lets-write-redux/", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "Redux: Implementing Store from Scratch", "u": "https://egghead.io/lessons/react-redux-implementing-store-from-scratch", "k": "video"},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "Build Your own Simplified AngularJS in 200 Lines of JavaScript", "u": "https://blog.mgechev.com/2015/03/09/build-learn-your-own-light-lightweight-angularjs/", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "Make Your Own AngularJS", "u": "http://teropa.info/blog/2013/11/03/make-your-own-angular-part-1-scopes-and-digest.html", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "How to write your own Virtual DOM", "u": "https://medium.com/@deathmood/how-to-write-your-own-virtual-dom-ee74acc13060", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "Building a frontend framework, from scratch, with components (templating, state, VDOM)", "u": "https://mfrachet.github.io/create-frontend-framework/", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "Build your own React", "u": "https://pomb.us/build-your-own-react/", "k": ""},
+{"c": "Front-end Framework / Library", "l": "JavaScript", "t": "Building a Custom React Renderer", "u": "https://youtu.be/CGpMlWVcHok", "k": "video"},
+{"c": "Game", "l": "C", "t": "Handmade Hero", "u": "https://handmadehero.org/", "k": ""},
+{"c": "Game", "l": "C", "t": "How to Program an NES game in C", "u": "https://nesdoug.com/", "k": ""},
+{"c": "Game", "l": "C", "t": "Chess Engine In C", "u": "https://www.youtube.com/playlist?list=PLZ1QII7yudbc-Ky058TEaOstZHVbT-2hg", "k": "video"},
+{"c": "Game", "l": "C", "t": "Let's Make: Dangerous Dave", "u": "https://www.youtube.com/playlist?list=PLSkJey49cOgTSj465v2KbLZ7LMn10bCF9", "k": "video"},
+{"c": "Game", "l": "C", "t": "Learn Video Game Programming in C", "u": "https://www.youtube.com/playlist?list=PLT6WFYYZE6uLMcPGS3qfpYm7T_gViYMMt", "k": ""},
+{"c": "Game", "l": "C", "t": "Coding A Sudoku Solver in C", "u": "https://www.youtube.com/playlist?list=PLkTXsX7igf8edTYU92nU-f5Ntzuf-RKvW", "k": "video"},
+{"c": "Game", "l": "C", "t": "Coding a Rogue/Nethack RPG in C", "u": "https://www.youtube.com/playlist?list=PLkTXsX7igf8erbWGYT4iSAhpnJLJ0Nk5G", "k": "video"},
+{"c": "Game", "l": "C", "t": "On Tetris and Reimplementation", "u": "https://brennan.io/2015/06/12/tetris-reimplementation/", "k": ""},
+{"c": "Game", "l": "C++", "t": "Breakout", "u": "https://learnopengl.com/In-Practice/2D-Game/Breakout", "k": ""},
+{"c": "Game", "l": "C++", "t": "Beginning Game Programming v2.0", "u": "http://lazyfoo.net/tutorials/SDL/", "k": ""},
+{"c": "Game", "l": "C++", "t": "Tetris tutorial in C++ platform independent focused in game logic for beginners", "u": "http://javilop.com/gamedev/tetris-tutorial-in-c-platform-independent-focused-in-game-logic-for-beginners/", "k": ""},
+{"c": "Game", "l": "C++", "t": "Remaking Cavestory in C++", "u": "https://www.youtube.com/watch?v=ETvApbD5xRo&list=PLNOBk_id22bw6LXhrGfhVwqQIa-M2MsLa", "k": "video"},
+{"c": "Game", "l": "C++", "t": "Reconstructing Cave Story", "u": "https://www.youtube.com/playlist?list=PL006xsVEsbKjSKBmLu1clo85yLrwjY67X", "k": "video"},
+{"c": "Game", "l": "C++", "t": "Space Invaders from Scratch", "u": "http://nicktasios.nl/posts/space-invaders-from-scratch-part-1.html", "k": ""},
+{"c": "Game", "l": "C#", "t": "Learn C# by Building a Simple RPG", "u": "http://scottlilly.com/learn-c-by-building-a-simple-rpg-index/", "k": ""},
+{"c": "Game", "l": "C#", "t": "Creating a Roguelike Game in C#", "u": "https://roguesharp.wordpress.com/", "k": ""},
+{"c": "Game", "l": "C#", "t": "Build a C#/WPF RPG", "u": "https://scottlilly.com/build-a-cwpf-rpg/", "k": ""},
+{"c": "Game", "l": "Go", "t": "Games With Go", "u": "https://www.youtube.com/playlist?list=PLDZujg-VgQlZUy1iCqBbe5faZLMkA3g2x", "k": "video"},
+{"c": "Game", "l": "Java", "t": "Code a 2D Game Engine using Java - Full Course for Beginners", "u": "https://www.youtube.com/watch?v=025QFeZfeyM", "k": "video"},
+{"c": "Game", "l": "Java", "t": "3D Game Development with LWJGL 3", "u": "https://lwjglgamedev.gitbooks.io/3d-game-development-with-lwjgl/content/", "k": ""},
+{"c": "Game", "l": "JavaScript", "t": "2D breakout game using Phaser", "u": "https://developer.mozilla.org/en-US/docs/Games/Tutorials/2D_breakout_game_Phaser", "k": ""},
+{"c": "Game", "l": "JavaScript", "t": "How to Make Flappy Bird in HTML5 With Phaser", "u": "http://www.lessmilk.com/tutorial/flappy-bird-phaser-1", "k": ""},
+{"c": "Game", "l": "JavaScript", "t": "Developing Games with React, Redux, and SVG", "u": "https://auth0.com/blog/developing-games-with-react-redux-and-svg-part-1/", "k": ""},
+{"c": "Game", "l": "JavaScript", "t": "Build your own 8-Ball Pool game from scratch", "u": "https://www.youtube.com/watch?v=aXwCrtAo4Wc", "k": "video"},
+{"c": "Game", "l": "JavaScript", "t": "How to Make Your First Roguelike", "u": "https://gamedevelopment.tutsplus.com/tutorials/how-to-make-your-first-roguelike--gamedev-13677", "k": ""},
+{"c": "Game", "l": "JavaScript", "t": "Think like a programmer: How to build Snake using only JavaScript, HTML & CSS", "u": "https://medium.freecodecamp.org/think-like-a-programmer-how-to-build-snake-using-only-javascript-html-and-css-7b1479c3339e", "k": ""},
+{"c": "Game", "l": "Lua", "t": "BYTEPATH", "u": "https://github.com/SSYGEN/blog/issues/30", "k": ""},
+{"c": "Game", "l": "Python", "t": "Developing Games With PyGame", "u": "https://pythonprogramming.net/pygame-python-3-part-1-intro/", "k": ""},
+{"c": "Game", "l": "Python", "t": "Making Games with Python & Pygame", "u": "https://inventwithpython.com/makinggames.pdf", "k": "pdf"},
+{"c": "Game", "l": "Python", "t": "Roguelike Tutorial Revised", "u": "http://rogueliketutorials.com/", "k": ""},
+{"c": "Game", "l": "Ruby", "t": "Developing Games With Ruby", "u": "https://leanpub.com/developing-games-with-ruby/read", "k": ""},
+{"c": "Game", "l": "Ruby", "t": "Ruby Snake", "u": "https://www.diatomenterprises.com/gamedev-on-ruby-why-not/", "k": ""},
+{"c": "Game", "l": "Rust", "t": "Adventures in Rust: A Basic 2D Game", "u": "https://a5huynh.github.io/posts/2018/adventures-in-rust/", "k": ""},
+{"c": "Game", "l": "Rust", "t": "Roguelike Tutorial in Rust + tcod", "u": "https://tomassedovic.github.io/roguelike-tutorial/", "k": ""},
+{"c": "Git", "l": "Haskell", "t": "Reimplementing “git clone” in Haskell from the bottom up", "u": "http://stefan.saasen.me/articles/git-clone-in-haskell-from-the-bottom-up/", "k": ""},
+{"c": "Git", "l": "JavaScript", "t": "Gitlet", "u": "http://gitlet.maryrosecook.com/docs/gitlet.html", "k": ""},
+{"c": "Git", "l": "JavaScript", "t": "Build GIT - Learn GIT", "u": "https://kushagra.dev/blog/build-git-learn-git/", "k": ""},
+{"c": "Git", "l": "Python", "t": "Just enough of a Git client to create a repo, commit, and push itself to GitHub", "u": "https://benhoyt.com/writings/pygit/", "k": ""},
+{"c": "Git", "l": "Python", "t": "Write yourself a Git!", "u": "https://wyag.thb.lt/", "k": ""},
+{"c": "Git", "l": "Python", "t": "ugit: Learn Git Internals by Building Git Yourself", "u": "https://www.leshenko.net/p/ugit/", "k": ""},
+{"c": "Git", "l": "Ruby", "t": "Rebuilding Git in Ruby", "u": "https://robots.thoughtbot.com/rebuilding-git-in-ruby", "k": ""},
+{"c": "Memory Allocator", "l": "C", "t": "Malloc is not magic -- Implementing your own memory allocator", "u": "https://medium.com/p/e0354e914402", "k": ""},
+{"c": "Network Stack", "l": "C", "t": "Beej's Guide to Network Programming", "u": "http://beej.us/guide/bgnet/", "k": ""},
+{"c": "Network Stack", "l": "C", "t": "Let's code a TCP/IP stack", "u": "http://www.saminiir.com/lets-code-tcp-ip-stack-1-ethernet-arp/", "k": ""},
+{"c": "Network Stack", "l": "C / Python", "t": "Build your own VPN/Virtual Switch", "u": "https://github.com/peiyuanix/build-your-own-zerotier", "k": ""},
+{"c": "Network Stack", "l": "Ruby", "t": "How to build a network stack in Ruby", "u": "https://medium.com/geckoboard-under-the-hood/how-to-build-a-network-stack-in-ruby-f73aeb1b661b", "k": ""},
+{"c": "Neural Network", "l": "C#", "t": "Neural Network OCR", "u": "https://www.codeproject.com/Articles/11285/Neural-Network-OCR", "k": ""},
+{"c": "Neural Network", "l": "F#", "t": "Building Neural Networks in F#: Part 1", "u": "https://medium.com/data-science/building-neural-networks-in-f-part-1-a2832ae972e6", "k": ""},
+{"c": "Neural Network", "l": "F#", "t": "Building Neural Networks in F#: Part 2", "u": "https://medium.com/data-science/building-neural-networks-in-f-part-2-training-evaluation-5e3a68889da6", "k": ""},
+{"c": "Neural Network", "l": "Go", "t": "Build a multilayer perceptron with Golang", "u": "https://made2591.github.io/posts/neuralnetwork", "k": ""},
+{"c": "Neural Network", "l": "Go", "t": "How to build a simple artificial neural network with Go", "u": "https://sausheong.github.io/posts/how-to-build-a-simple-artificial-neural-network-with-go/", "k": ""},
+{"c": "Neural Network", "l": "Go", "t": "Building a Neural Net from Scratch in Go", "u": "https://datadan.io/blog/neural-net-with-go", "k": ""},
+{"c": "Neural Network", "l": "JavaScript / Java", "t": "Neural Networks - The Nature of Code", "u": "https://www.youtube.com/playlist?list=PLRqwX-V7Uu6aCibgK1PTWWu9by6XFdCfh", "k": "video"},
+{"c": "Neural Network", "l": "JavaScript", "t": "Neural networks from scratch for JavaScript linguists (Part1 — The Perceptron)", "u": "https://hackernoon.com/neural-networks-from-scratch-for-javascript-linguists-part1-the-perceptron-632a4d1fbad2", "k": ""},
+{"c": "Neural Network", "l": "Python", "t": "A Neural Network in 11 lines of Python", "u": "https://iamtrask.github.io/2015/07/12/basic-python-network/", "k": ""},
+{"c": "Neural Network", "l": "Python", "t": "Build Deep Learning From Scratch (reimplement PyTorch internals across 34 stages)", "u": "https://github.com/roiamiel1/Build-Deep-Learning-From-Scratch", "k": ""},
+{"c": "Neural Network", "l": "Python", "t": "Implement a Neural Network from Scratch", "u": "https://victorzhou.com/blog/intro-to-neural-networks/", "k": ""},
+{"c": "Neural Network", "l": "Python", "t": "Optical Character Recognition (OCR)", "u": "http://aosabook.org/en/500L/optical-character-recognition-ocr.html", "k": ""},
+{"c": "Neural Network", "l": "Python", "t": "Traffic signs classification with a convolutional network", "u": "https://navoshta.com/traffic-signs-classification/", "k": ""},
+{"c": "Neural Network", "l": "Python", "t": "Generate Music using LSTM Neural Network in Keras", "u": "https://towardsdatascience.com/how-to-generate-music-using-a-lstm-neural-network-in-keras-68786834d4c5", "k": ""},
+{"c": "Neural Network", "l": "Python", "t": "An Introduction to Convolutional Neural Networks", "u": "https://victorzhou.com/blog/intro-to-cnns-part-1/", "k": ""},
+{"c": "Neural Network", "l": "Python", "t": "Neural Networks: Zero to Hero", "u": "https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ", "k": ""},
+{"c": "Neural Network", "l": "Python", "t": "SlowTorch: Implementation of PyTorch from the ground up in 100% pure Python", "u": "https://github.com/xames3/slowtorch", "k": ""},
+{"c": "Operating System", "l": "Assembly", "t": "Writing a Tiny x86 Bootloader", "u": "http://joebergeron.io/posts/post_two.html", "k": ""},
+{"c": "Operating System", "l": "Assembly", "t": "Baking Pi – Operating Systems Development", "u": "http://www.cl.cam.ac.uk/projects/raspberrypi/tutorials/os/index.html", "k": ""},
+{"c": "Operating System", "l": "C", "t": "Building a software and hardware stack for a simple computer from scratch", "u": "https://www.youtube.com/watch?v=ZjwvMcP3Nf0&list=PLU94OURih-CiP4WxKSMt3UcwMSDM3aTtX", "k": "video"},
+{"c": "Operating System", "l": "C", "t": "Operating Systems: From 0 to 1", "u": "https://tuhdo.github.io/os01/", "k": ""},
+{"c": "Operating System", "l": "C", "t": "The little book about OS development", "u": "https://littleosbook.github.io/", "k": ""},
+{"c": "Operating System", "l": "C", "t": "Roll your own toy UNIX-clone OS", "u": "http://jamesmolloy.co.uk/tutorial_html/", "k": ""},
+{"c": "Operating System", "l": "C", "t": "Kernel 101 – Let’s write a Kernel", "u": "https://arjunsreedharan.org/post/82710718100/kernel-101-lets-write-a-kernel", "k": ""},
+{"c": "Operating System", "l": "C", "t": "Kernel 201 – Let’s write a Kernel with keyboard and screen support", "u": "https://arjunsreedharan.org/post/99370248137/kernel-201-lets-write-a-kernel-with-keyboard", "k": ""},
+{"c": "Operating System", "l": "C", "t": "Build a minimal multi-tasking kernel for ARM from scratch", "u": "https://github.com/jserv/mini-arm-os", "k": ""},
+{"c": "Operating System", "l": "C", "t": "How to create an OS from scratch", "u": "https://github.com/cfenollosa/os-tutorial", "k": ""},
+{"c": "Operating System", "l": "C", "t": "Malloc tutorial", "u": "https://danluu.com/malloc-tutorial/", "k": ""},
+{"c": "Operating System", "l": "C", "t": "Hack the virtual memory", "u": "https://blog.holbertonschool.com/hack-the-virtual-memory-c-strings-proc/", "k": ""},
+{"c": "Operating System", "l": "C", "t": "Learning operating system development using Linux kernel and Raspberry Pi", "u": "https://github.com/s-matyukevich/raspberry-pi-os", "k": ""},
+{"c": "Operating System", "l": "C", "t": "Operating systems development for Dummies", "u": "https://medium.com/@lduck11007/operating-systems-development-for-dummies-3d4d786e8ac", "k": ""},
+{"c": "Operating System", "l": "C++", "t": "Write your own Operating System", "u": "https://www.youtube.com/playlist?list=PLHh55M_Kq4OApWScZyPl5HhgsTJS9MZ6M", "k": "video"},
+{"c": "Operating System", "l": "C++", "t": "Writing a Bootloader", "u": "http://3zanders.co.uk/2017/10/13/writing-a-bootloader/", "k": ""},
+{"c": "Operating System", "l": "Rust", "t": "Writing an OS in Rust", "u": "https://os.phil-opp.com/", "k": ""},
+{"c": "Operating System", "l": "Rust", "t": "Add RISC-V Rust Operating System Tutorial", "u": "https://osblog.stephenmarz.com/", "k": ""},
+{"c": "Operating System", "l": "(any)", "t": "Linux from scratch", "u": "https://linuxfromscratch.org/lfs", "k": ""},
+{"c": "Physics Engine", "l": "C", "t": "Video Game Physics Tutorial", "u": "https://www.toptal.com/game/video-game-physics-part-i-an-introduction-to-rigid-body-dynamics", "k": ""},
+{"c": "Physics Engine", "l": "C++", "t": "Game physics series by Allen Chou", "u": "http://allenchou.net/game-physics-series/", "k": ""},
+{"c": "Physics Engine", "l": "C++", "t": "How to Create a Custom Physics Engine", "u": "https://gamedevelopment.tutsplus.com/series/how-to-create-a-custom-physics-engine--gamedev-12715", "k": ""},
+{"c": "Physics Engine", "l": "C++", "t": "3D Physics Engine Tutorial", "u": "https://www.youtube.com/playlist?list=PLEETnX-uPtBXm1KEr_2zQ6K_0hoGH6JJ0", "k": "video"},
+{"c": "Physics Engine", "l": "JavaScript", "t": "How Physics Engines Work", "u": "http://buildnewgames.com/gamephysics/", "k": ""},
+{"c": "Physics Engine", "l": "JavaScript", "t": "Broad Phase Collision Detection Using Spatial Partitioning", "u": "http://buildnewgames.com/broad-phase-collision-detection/", "k": ""},
+{"c": "Physics Engine", "l": "JavaScript", "t": "Build a simple 2D physics engine for JavaScript games", "u": "https://developer.ibm.com/tutorials/wa-build2dphysicsengine/?mhsrc=ibmsearch_a&mhq=2dphysic", "k": ""},
+{"c": "Processor", "l": "Verilog", "t": "From Blinker to RISC-V", "u": "https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV/TUTORIALS/FROM_BLINKER_TO_RISCV", "k": ""},
+{"c": "Programming Language", "l": "(any)", "t": "mal - Make a Lisp", "u": "https://github.com/kanaka/mal#mal---make-a-lisp", "k": ""},
+{"c": "Programming Language", "l": "Assembly", "t": "Jonesforth", "u": "https://github.com/nornagon/jonesforth/blob/master/jonesforth.S", "k": ""},
+{"c": "Programming Language", "l": "C", "t": "Baby's First Garbage Collector", "u": "http://journal.stuffwithstuff.com/2013/12/08/babys-first-garbage-collector/", "k": ""},
+{"c": "Programming Language", "l": "C", "t": "Build Your Own Lisp: Learn C and build your own programming language in 1000 lines of code", "u": "http://www.buildyourownlisp.com/", "k": ""},
+{"c": "Programming Language", "l": "C", "t": "Writing a Simple Garbage Collector in C", "u": "http://maplant.com/gc.html", "k": ""},
+{"c": "Programming Language", "l": "C", "t": "C interpreter that interprets itself.", "u": "https://github.com/lotabout/write-a-C-interpreter", "k": ""},
+{"c": "Programming Language", "l": "C", "t": "A C & x86 version of the \"Let's Build a Compiler\" by Jack Crenshaw", "u": "https://github.com/lotabout/Let-s-build-a-compiler", "k": ""},
+{"c": "Programming Language", "l": "C", "t": "A journey explaining how to build a compiler from scratch", "u": "https://github.com/DoctorWkt/acwj", "k": ""},
+{"c": "Programming Language", "l": "C++", "t": "Writing Your Own Toy Compiler Using Flex", "u": "https://gnuu.org/2009/09/18/writing-your-own-toy-compiler/", "k": ""},
+{"c": "Programming Language", "l": "C++", "t": "How to Create a Compiler", "u": "https://www.youtube.com/watch?v=eF9qWbuQLuw", "k": "video"},
+{"c": "Programming Language", "l": "C++", "t": "Kaleidoscope: Implementing a Language with LLVM", "u": "https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/index.html", "k": ""},
+{"c": "Programming Language", "l": "F#", "t": "Understanding Parser Combinators", "u": "https://fsharpforfunandprofit.com/posts/understanding-parser-combinators/", "k": ""},
+{"c": "Programming Language", "l": "Elixir", "t": "Demystifying compilers by writing your own", "u": "https://www.youtube.com/watch?v=zMJYoYwOCd4", "k": "video"},
+{"c": "Programming Language", "l": "Go", "t": "The Super Tiny Compiler", "u": "https://github.com/hazbo/the-super-tiny-compiler", "k": ""},
+{"c": "Programming Language", "l": "Go", "t": "Lexical Scanning in Go", "u": "https://www.youtube.com/watch?v=HxaD_trXwRE", "k": "video"},
+{"c": "Programming Language", "l": "Haskell", "t": "Let's Build a Compiler", "u": "https://g-ford.github.io/cradle/", "k": ""},
+{"c": "Programming Language", "l": "Haskell", "t": "Write You a Haskell", "u": "http://dev.stephendiehl.com/fun/", "k": ""},
+{"c": "Programming Language", "l": "Haskell", "t": "Write Yourself a Scheme in 48 Hours", "u": "https://en.wikibooks.org/wiki/Write_Yourself_a_Scheme_in_48_Hours", "k": ""},
+{"c": "Programming Language", "l": "Haskell", "t": "Write You A Scheme", "u": "https://www.wespiser.com/writings/wyas/home.html", "k": ""},
+{"c": "Programming Language", "l": "Java", "t": "Crafting interpreters: A handbook for making programming languages", "u": "http://www.craftinginterpreters.com/", "k": ""},
+{"c": "Programming Language", "l": "Java", "t": "Creating JVM Language", "u": "http://jakubdziworski.github.io/categories.html#Enkel-ref", "k": ""},
+{"c": "Programming Language", "l": "JavaScript", "t": "The Super Tiny Compiler", "u": "https://github.com/jamiebuilds/the-super-tiny-compiler", "k": ""},
+{"c": "Programming Language", "l": "JavaScript", "t": "The Super Tiny Interpreter", "u": "https://github.com/keyanzhang/the-super-tiny-interpreter", "k": ""},
+{"c": "Programming Language", "l": "JavaScript", "t": "Little Lisp interpreter", "u": "https://maryrosecook.com/blog/post/little-lisp-interpreter", "k": ""},
+{"c": "Programming Language", "l": "JavaScript", "t": "How to implement a programming language in JavaScript", "u": "http://lisperator.net/pltut/", "k": ""},
+{"c": "Programming Language", "l": "JavaScript", "t": "Let’s go write a Lisp", "u": "https://idiocy.org/lets-go-write-a-lisp/part-1.html", "k": ""},
+{"c": "Programming Language", "l": "OCaml", "t": "Writing a C Compiler", "u": "https://norasandler.com/2017/11/29/Write-a-Compiler.html", "k": ""},
+{"c": "Programming Language", "l": "OCaml", "t": "Writing a Lisp, the series", "u": "https://bernsteinbear.com/blog/lisp/", "k": ""},
+{"c": "Programming Language", "l": "Pascal", "t": "Let's Build a Compiler", "u": "https://compilers.iecc.com/crenshaw/", "k": ""},
+{"c": "Programming Language", "l": "Python", "t": "A Python Interpreter Written in Python", "u": "http://aosabook.org/en/500L/a-python-interpreter-written-in-python.html", "k": ""},
+{"c": "Programming Language", "l": "Python", "t": "lisp.py: Make your own Lisp interpreter", "u": "http://khamidou.com/compilers/lisp.py/", "k": ""},
+{"c": "Programming Language", "l": "Python", "t": "How to Write a Lisp Interpreter in Python", "u": "http://norvig.com/lispy.html", "k": ""},
+{"c": "Programming Language", "l": "Python", "t": "Let’s Build A Simple Interpreter", "u": "https://ruslanspivak.com/lsbasi-part1/", "k": ""},
+{"c": "Programming Language", "l": "Python", "t": "Make Your Own Simple Interpreted Programming Language", "u": "https://www.youtube.com/watch?v=dj9CBS3ikGA&list=PLZQftyCk7_SdoVexSmwy_tBgs7P0b97yD&index=1", "k": "video"},
+{"c": "Programming Language", "l": "Python", "t": "From Source Code To Machine Code: Build Your Own Compiler From Scratch", "u": "https://build-your-own.org/compiler/", "k": ""},
+{"c": "Programming Language", "l": "Racket", "t": "Beautiful Racket: How to make your own programming languages with Racket", "u": "https://beautifulracket.com/", "k": ""},
+{"c": "Programming Language", "l": "Ruby", "t": "A Compiler From Scratch", "u": "https://www.destroyallsoftware.com/screencasts/catalog/a-compiler-from-scratch", "k": ""},
+{"c": "Programming Language", "l": "Ruby", "t": "Markdown compiler from scratch in Ruby", "u": "https://blog.beezwax.net/2017/07/07/writing-a-markdown-compiler/", "k": ""},
+{"c": "Programming Language", "l": "Rust", "t": "Learning Parser Combinators With Rust", "u": "https://bodil.lol/parser-combinators/", "k": ""},
+{"c": "Programming Language", "l": "Swift", "t": "Building a LISP from scratch with Swift", "u": "https://www.uraimo.com/2017/02/05/building-a-lisp-from-scratch-with-swift/", "k": ""},
+{"c": "Programming Language", "l": "TypeScript", "t": "Build your own WebAssembly Compiler", "u": "https://blog.scottlogic.com/2019/05/17/webassembly-compiler.html", "k": ""},
+{"c": "Regex Engine", "l": "C", "t": "A Regular Expression Matcher", "u": "https://www.cs.princeton.edu/courses/archive/spr09/cos333/beautiful.html", "k": ""},
+{"c": "Regex Engine", "l": "C", "t": "Regular Expression Matching Can Be Simple And Fast", "u": "https://swtch.com/~rsc/regexp/regexp1.html", "k": ""},
+{"c": "Regex Engine", "l": "Go", "t": "How to build a regex engine from scratch", "u": "https://rhaeguard.github.io/posts/regex", "k": ""},
+{"c": "Regex Engine", "l": "JavaScript", "t": "Build a Regex Engine in Less than 40 Lines of Code", "u": "https://nickdrane.com/build-your-own-regex/", "k": ""},
+{"c": "Regex Engine", "l": "JavaScript", "t": "How to implement regular expressions in functional javascript using derivatives", "u": "http://dpk.io/dregs/toydregs", "k": ""},
+{"c": "Regex Engine", "l": "JavaScript", "t": "Implementing a Regular Expression Engine", "u": "https://deniskyashif.com/2019/02/17/implementing-a-regular-expression-engine/", "k": ""},
+{"c": "Regex Engine", "l": "Perl", "t": "How Regexes Work", "u": "https://perl.plover.com/Regex/article.html", "k": ""},
+{"c": "Regex Engine", "l": "Python", "t": "Build Your Own Regular Expression Engines: Backtracking, NFA, DFA", "u": "https://build-your-own.org/b2a/r0_intro", "k": ""},
+{"c": "Regex Engine", "l": "Scala", "t": "No Magic: Regular Expressions", "u": "https://rcoh.svbtle.com/no-magic-regular-expressions", "k": ""},
+{"c": "Search Engine", "l": "CSS", "t": "A search engine in CSS", "u": "https://stories.algolia.com/a-search-engine-in-css-b5ec4e902e97", "k": ""},
+{"c": "Search Engine", "l": "Python", "t": "Building a search engine using Redis and redis-py", "u": "http://www.dr-josiah.com/2010/07/building-search-engine-using-redis-and.html", "k": ""},
+{"c": "Search Engine", "l": "Python", "t": "Building a Vector Space Indexing Engine in Python", "u": "https://boyter.org/2010/08/build-vector-space-search-engine-python/", "k": ""},
+{"c": "Search Engine", "l": "Python", "t": "Building A Python-Based Search Engine", "u": "https://www.youtube.com/watch?v=cY7pE7vX6MU", "k": "video"},
+{"c": "Search Engine", "l": "Python", "t": "Making text search learn from feedback", "u": "https://medium.com/filament-ai/making-text-search-learn-from-feedback-4fe210fd87b0", "k": ""},
+{"c": "Search Engine", "l": "Python", "t": "Finding Important Words in Text Using TF-IDF", "u": "https://stevenloria.com/tf-idf/", "k": ""},
+{"c": "Shell", "l": "C", "t": "Tutorial - Write a Shell in C", "u": "https://brennan.io/2015/01/16/write-a-shell-in-c/", "k": ""},
+{"c": "Shell", "l": "C", "t": "Let's build a shell!", "u": "https://github.com/kamalmarhubi/shell-workshop", "k": ""},
+{"c": "Shell", "l": "C", "t": "Writing a UNIX Shell", "u": "https://indradhanush.github.io/blog/writing-a-unix-shell-part-1/", "k": ""},
+{"c": "Shell", "l": "C", "t": "Build Your Own Shell", "u": "https://github.com/tokenrove/build-your-own-shell", "k": ""},
+{"c": "Shell", "l": "C", "t": "Write a shell in C", "u": "https://danishpraka.sh/posts/write-a-shell/", "k": ""},
+{"c": "Shell", "l": "Go", "t": "Writing a simple shell in Go", "u": "https://sj14.gitlab.io/post/2018-07-01-go-unix-shell/", "k": ""},
+{"c": "Shell", "l": "Rust", "t": "Build Your Own Shell using Rust", "u": "https://www.joshmcguigan.com/blog/build-your-own-shell-rust/", "k": ""},
+{"c": "Template Engine", "l": "JavaScript", "t": "JavaScript template engine in just 20 lines", "u": "http://krasimirtsonev.com/blog/article/Javascript-template-engine-in-just-20-line", "k": ""},
+{"c": "Template Engine", "l": "JavaScript", "t": "Understanding JavaScript Micro-Templating", "u": "https://medium.com/wdstack/understanding-javascript-micro-templating-f37a37b3b40e", "k": ""},
+{"c": "Template Engine", "l": "Python", "t": "Approach: Building a toy template engine in Python", "u": "http://alexmic.net/building-a-template-engine/", "k": ""},
+{"c": "Template Engine", "l": "Python", "t": "A Template Engine", "u": "http://aosabook.org/en/500L/a-template-engine.html", "k": ""},
+{"c": "Template Engine", "l": "Ruby", "t": "How to write a template engine in less than 30 lines of code", "u": "http://bits.citrusbyte.com/how-to-write-a-template-library/", "k": ""},
+{"c": "Text Editor", "l": "C", "t": "Build Your Own Text Editor", "u": "https://viewsourcecode.org/snaptoken/kilo/", "k": ""},
+{"c": "Text Editor", "l": "C++", "t": "Designing a Simple Text Editor", "u": "http://www.fltk.org/doc-1.1/editor.html", "k": ""},
+{"c": "Text Editor", "l": "Python", "t": "Python Tutorial: Make Your Own Text Editor", "u": "https://www.youtube.com/watch?v=xqDonHEYPgA", "k": "video"},
+{"c": "Text Editor", "l": "Python", "t": "Create a Simple Python Text Editor!", "u": "http://www.instructables.com/id/Create-a-Simple-Python-Text-Editor/", "k": ""},
+{"c": "Text Editor", "l": "Ruby", "t": "Build a Collaborative Text Editor Using Rails", "u": "https://blog.aha.io/text-editor/", "k": ""},
+{"c": "Text Editor", "l": "Rust", "t": "Hecto: Build your own text editor in Rust", "u": "https://www.flenker.blog/hecto/", "k": ""},
+{"c": "Visual Recognition System", "l": "Python", "t": "Developing a License Plate Recognition System with Machine Learning in Python", "u": "https://medium.com/devcenter/developing-a-license-plate-recognition-system-with-machine-learning-in-python-787833569ccd", "k": ""},
+{"c": "Visual Recognition System", "l": "Python", "t": "Building a Facial Recognition Pipeline with Deep Learning in Tensorflow", "u": "https://hackernoon.com/building-a-facial-recognition-pipeline-with-deep-learning-in-tensorflow-66e7645015b8", "k": ""},
+{"c": "Voxel Engine", "l": "C++", "t": "Let's Make a Voxel Engine", "u": "https://sites.google.com/site/letsmakeavoxelengine/home", "k": ""},
+{"c": "Web Browser", "l": "Rust", "t": "Let's build a browser engine", "u": "https://limpet.net/mbrubeck/2014/08/08/toy-layout-engine-1.html", "k": ""},
+{"c": "Web Browser", "l": "Python", "t": "Browser Engineering", "u": "https://browser.engineering", "k": ""},
+{"c": "Web Server", "l": "C#", "t": "Writing a Web Server from Scratch", "u": "https://www.codeproject.com/Articles/859108/Writing-a-Web-Server-from-Scratch", "k": ""},
+{"c": "Web Server", "l": "Node.js", "t": "Build Your Own Web Server From Scratch In JavaScript", "u": "https://build-your-own.org/webserver/", "k": ""},
+{"c": "Web Server", "l": "Node.js", "t": "Let's code a web server from scratch with NodeJS Streams", "u": "https://www.codementor.io/@ziad-saab/let-s-code-a-web-server-from-scratch-with-nodejs-streams-h4uc9utji", "k": ""},
+{"c": "Web Server", "l": "Node.js", "t": "lets-build-express", "u": "https://github.com/antoaravinth/lets-build-express", "k": ""},
+{"c": "Web Server", "l": "PHP", "t": "Writing a webserver in pure PHP", "u": "http://station.clancats.com/writing-a-webserver-in-pure-php/", "k": ""},
+{"c": "Web Server", "l": "Python", "t": "A Simple Web Server", "u": "http://aosabook.org/en/500L/a-simple-web-server.html", "k": ""},
+{"c": "Web Server", "l": "Python", "t": "Let’s Build A Web Server.", "u": "https://ruslanspivak.com/lsbaws-part1/", "k": ""},
+{"c": "Web Server", "l": "Python", "t": "Web application from scratch", "u": "https://defn.io/2018/02/25/web-app-from-scratch-01/", "k": ""},
+{"c": "Web Server", "l": "Python", "t": "Building a basic HTTP Server from scratch in Python", "u": "http://joaoventura.net/blog/2017/python-webserver/", "k": ""},
+{"c": "Web Server", "l": "Python", "t": "Implementing a RESTful Web API with Python & Flask", "u": "http://blog.luisrei.com/articles/flaskrest.html", "k": ""},
+{"c": "Web Server", "l": "Ruby", "t": "Building a simple websockets server from scratch in Ruby", "u": "http://blog.honeybadger.io/building-a-simple-websockets-server-from-scratch-in-ruby/", "k": ""},
+{"c": "Uncategorized", "l": "(any)", "t": "From NAND to Tetris: Building a Modern Computer From First Principles", "u": "http://nand2tetris.org/", "k": ""},
+{"c": "Uncategorized", "l": "(any)", "t": "build-your-own-x-vibe-coding: BYOX-style tutorials adapted for vibe coding", "u": "https://github.com/inFaaa/build-your-own-x-vibe-coding", "k": ""},
+{"c": "Uncategorized", "l": "Alloy", "t": "The Same-Origin Policy", "u": "http://aosabook.org/en/500L/the-same-origin-policy.html", "k": ""},
+{"c": "Uncategorized", "l": "C", "t": "How to Write a Video Player in Less Than 1000 Lines", "u": "http://dranger.com/ffmpeg/ffmpeg.html", "k": ""},
+{"c": "Uncategorized", "l": "C", "t": "Learn how to write a hash table in C", "u": "https://github.com/jamesroutley/write-a-hash-table", "k": ""},
+{"c": "Uncategorized", "l": "C", "t": "The very basics of a terminal emulator", "u": "https://www.uninformativ.de/blog/postings/2018-02-24/0/POSTING-en.html", "k": ""},
+{"c": "Uncategorized", "l": "C", "t": "Write a System Call", "u": "https://brennan.io/2016/11/14/kernel-dev-ep3/", "k": ""},
+{"c": "Uncategorized", "l": "C", "t": "Sol - An MQTT broker from scratch", "u": "https://codepr.github.io/posts/sol-mqtt-broker", "k": ""},
+{"c": "Uncategorized", "l": "C++", "t": "Build your own VR headset for $200", "u": "https://github.com/relativty/Relativ", "k": ""},
+{"c": "Uncategorized", "l": "C++", "t": "How X Window Managers work and how to write one", "u": "https://seasonofcode.com/posts/how-x-window-managers-work-and-how-to-write-one-part-i.html", "k": ""},
+{"c": "Uncategorized", "l": "C++", "t": "Writing a Linux Debugger", "u": "https://blog.tartanllama.xyz/writing-a-linux-debugger-setup/", "k": ""},
+{"c": "Uncategorized", "l": "C++", "t": "How a 64k intro is made", "u": "http://www.lofibucket.com/articles/64k_intro.html", "k": ""},
+{"c": "Uncategorized", "l": "C++", "t": "Make your own Game Engine", "u": "https://www.youtube.com/playlist?list=PLlrATfBNZ98dC-V-N3m0Go4deliWHPFwT", "k": ""},
+{"c": "Uncategorized", "l": "C#", "t": "C# Networking: Create a TCP chater server, TCP games, UDP Pong and more", "u": "https://16bpp.net/tutorials/csharp-networking", "k": ""},
+{"c": "Uncategorized", "l": "C#", "t": "Loading and rendering 3D skeletal animations from scratch in C# and GLSL", "u": "https://www.seanjoflynn.com/research/skeletal-animation.html", "k": ""},
+{"c": "Uncategorized", "l": "Clojure", "t": "Building a spell-checker", "u": "https://bernhardwenzel.com/articles/clojure-spellchecker/", "k": ""},
+{"c": "Uncategorized", "l": "Go", "t": "Build A Simple Terminal Emulator In 100 Lines of Golang", "u": "https://ishuah.com/2021/03/10/build-a-terminal-emulator-in-100-lines-of-go/", "k": ""},
+{"c": "Uncategorized", "l": "Go", "t": "Let's Create a Simple Load Balancer", "u": "https://kasvith.me/posts/lets-create-a-simple-lb-go/", "k": ""},
+{"c": "Uncategorized", "l": "Go", "t": "Video Encoding from Scratch", "u": "https://github.com/kevmo314/codec-from-scratch", "k": ""},
+{"c": "Uncategorized", "l": "Java", "t": "How to Build an Android Reddit App", "u": "https://www.youtube.com/playlist?list=PLgCYzUzKIBE9HUJU-upNvl3TRVAo9W47y", "k": "video"},
+{"c": "Uncategorized", "l": "JavaScript", "t": "Build Your Own Module Bundler - Minipack", "u": "https://github.com/ronami/minipack", "k": ""},
+{"c": "Uncategorized", "l": "JavaScript", "t": "Learn JavaScript Promises by Building a Promise from Scratch", "u": "https://levelup.gitconnected.com/understand-javascript-promises-by-building-a-promise-from-scratch-84c0fd855720", "k": ""},
+{"c": "Uncategorized", "l": "JavaScript", "t": "Implementing promises from scratch (TDD way)", "u": "https://www.mauriciopoppe.com/notes/computer-science/computation/promises/", "k": ""},
+{"c": "Uncategorized", "l": "JavaScript", "t": "Implement your own — call(), apply() and bind() method in JavaScript", "u": "https://blog.usejournal.com/implement-your-own-call-apply-and-bind-method-in-javascript-42cc85dba1b", "k": ""},
+{"c": "Uncategorized", "l": "JavaScript", "t": "JavaScript Algorithms and Data Structures", "u": "https://github.com/trekhleb/javascript-algorithms", "k": ""},
+{"c": "Uncategorized", "l": "JavaScript", "t": "Build a ride hailing app with React Native", "u": "https://pusher.com/tutorials/ride-hailing-react-native", "k": ""},
+{"c": "Uncategorized", "l": "JavaScript", "t": "Build Your Own AdBlocker in (Literally) 10 Minutes", "u": "https://levelup.gitconnected.com/building-your-own-adblocker-in-literally-10-minutes-1eec093b04cd", "k": ""},
+{"c": "Uncategorized", "l": "Kotlin", "t": "Build Your Own Cache", "u": "https://github.com/kezhenxu94/cache-lite", "k": ""},
+{"c": "Uncategorized", "l": "Lua", "t": "Building a CDN from Scratch to Learn about CDN", "u": "https://github.com/leandromoreira/cdn-up-and-running", "k": ""},
+{"c": "Uncategorized", "l": "Nim", "t": "Writing a Redis Protocol Parser", "u": "https://xmonader.github.io/nimdays/day12_resp.html", "k": ""},
+{"c": "Uncategorized", "l": "Nim", "t": "Writing a Build system", "u": "https://xmonader.github.io/nimdays/day11_buildsystem.html", "k": ""},
+{"c": "Uncategorized", "l": "Nim", "t": "Writing a MiniTest Framework", "u": "https://xmonader.github.io/nimdays/day08_minitest.html", "k": ""},
+{"c": "Uncategorized", "l": "Nim", "t": "Writing a DMIDecode Parser", "u": "https://xmonader.github.io/nimdays/day01_dmidecode.html", "k": ""},
+{"c": "Uncategorized", "l": "Nim", "t": "Writing a INI Parser", "u": "https://xmonader.github.io/nimdays/day05_iniparser.html", "k": ""},
+{"c": "Uncategorized", "l": "Nim", "t": "Writing a Link Checker", "u": "https://xmonader.github.io/nimdays/day04_asynclinkschecker.html", "k": ""},
+{"c": "Uncategorized", "l": "Nim", "t": "Writing a URL Shortening Service", "u": "https://xmonader.github.io/nimdays/day07_shorturl.html", "k": ""},
+{"c": "Uncategorized", "l": "Node.js", "t": "Build a static site generator in 40 lines with Node.js", "u": "https://www.webdevdrops.com/en/build-static-site-generator-nodejs-8969ebe34b22/", "k": ""},
+{"c": "Uncategorized", "l": "Node.js", "t": "Building A Simple Single Sign On(SSO) Server And Solution From Scratch In Node.js.", "u": "https://codeburst.io/building-a-simple-single-sign-on-sso-server-and-solution-from-scratch-in-node-js-ea6ee5fdf340", "k": ""},
+{"c": "Uncategorized", "l": "Node.js", "t": "How to create a real-world Node CLI app with Node", "u": "https://medium.freecodecamp.org/how-to-create-a-real-world-node-cli-app-with-node-391b727bbed3", "k": ""},
+{"c": "Uncategorized", "l": "Node.js", "t": "Build a DNS Server in Node.js", "u": "https://engineerhead.github.io/dns-server/", "k": ""},
+{"c": "Uncategorized", "l": "Node.js", "t": "Build a Synchronization Engine with Node.js and Y.js", "u": "https://greenvitriol.com/posts/sync-engine-for-everyone", "k": ""},
+{"c": "Uncategorized", "l": "PHP", "t": "Write your own MVC from scratch in PHP", "u": "https://chaitya62.github.io/2018/04/29/Writing-your-own-MVC-from-Scratch-in-PHP.html", "k": ""},
+{"c": "Uncategorized", "l": "PHP", "t": "Make your own blog", "u": "https://ilovephp.jondh.me.uk/en/tutorial/make-your-own-blog", "k": ""},
+{"c": "Uncategorized", "l": "PHP", "t": "Modern PHP Without a Framework", "u": "https://kevinsmith.io/modern-php-without-a-framework", "k": ""},
+{"c": "Uncategorized", "l": "PHP", "t": "Code a Web Search Engine in PHP", "u": "https://boyter.org/2013/01/code-for-a-search-engine-in-php-part-1/", "k": ""},
+{"c": "Uncategorized", "l": "Python", "t": "Build a Deep Learning Library", "u": "https://www.youtube.com/watch?v=o64FV-ez6Gw", "k": "video"},
+{"c": "Uncategorized", "l": "Python", "t": "How to Build a Kick-Ass Mobile Document Scanner in Just 5 Minutes", "u": "https://www.pyimagesearch.com/2014/09/01/build-kick-ass-mobile-document-scanner-just-5-minutes/", "k": ""},
+{"c": "Uncategorized", "l": "Python", "t": "Continuous Integration System", "u": "http://aosabook.org/en/500L/a-continuous-integration-system.html", "k": ""},
+{"c": "Uncategorized", "l": "Python", "t": "Recommender Systems in Python: Beginner Tutorial", "u": "https://www.datacamp.com/community/tutorials/recommender-systems-python", "k": ""},
+{"c": "Uncategorized", "l": "Python", "t": "Write SMS-spam detector with Scikit-learn", "u": "https://medium.com/@kopilov.vlad/detect-sms-spam-in-kaggle-with-scikit-learn-5f6afa7a3ca2", "k": ""},
+{"c": "Uncategorized", "l": "Python", "t": "A Simple Content-Based Recommendation Engine in Python", "u": "http://blog.untrod.com/2016/06/simple-similar-products-recommendation-engine-in-python.html", "k": ""},
+{"c": "Uncategorized", "l": "Python", "t": "Stock Market Predictions with LSTM in Python", "u": "https://www.datacamp.com/community/tutorials/lstm-python-stock-market", "k": ""},
+{"c": "Uncategorized", "l": "Python", "t": "Building a simple Generative Adversarial Network (GAN) using Tensorflow", "u": "https://blog.paperspace.com/implementing-gans-in-tensorflow/", "k": ""},
+{"c": "Uncategorized", "l": "Python", "t": "Learn ML Algorithms by coding: Decision Trees", "u": "https://lethalbrains.com/learn-ml-algorithms-by-coding-decision-trees-439ac503c9a4", "k": ""},
+{"c": "Uncategorized", "l": "Python", "t": "JSON Decoding Algorithm", "u": "https://github.com/cheery/json-algorithm", "k": ""},
+{"c": "Uncategorized", "l": "Python", "t": "Build your own Git plugin with python", "u": "https://joshburns-xyz.vercel.app/posts/build-your-own-git-plugin", "k": ""},
+{"c": "Uncategorized", "l": "Ruby", "t": "A Pedometer in the Real World", "u": "http://aosabook.org/en/500L/a-pedometer-in-the-real-world.html", "k": ""},
+{"c": "Uncategorized", "l": "Ruby", "t": "Creating a Linux Desktop application with Ruby", "u": "https://iridakos.com/tutorials/2018/01/25/creating-a-gtk-todo-application-with-ruby", "k": ""},
+{"c": "Uncategorized", "l": "Rust", "t": "Building a DNS server in Rust", "u": "https://github.com/EmilHernvall/dnsguide/blob/master/README.md", "k": ""},
+{"c": "Uncategorized", "l": "Rust", "t": "Writing Scalable Chat Service from Scratch", "u": "https://nbaksalyar.github.io/2015/07/10/writing-chat-in-rust.html", "k": ""},
+{"c": "Uncategorized", "l": "Rust", "t": "WebGL + Rust: Basic Water Tutorial", "u": "https://www.chinedufn.com/3d-webgl-basic-water-tutorial/", "k": ""},
+{"c": "Uncategorized", "l": "TypeScript", "t": "Tiny Package Manager: Learns how npm or Yarn works", "u": "https://github.com/g-plane/tiny-package-manager", "k": ""}
+];
+</script><script>
+// The curriculum. q = [question, answer]. "start" is part of a README tutorial title.
+window.STAGES = [
+  ["Think clearly", "Reason about code, estimate its cost, and measure before you change it."],
+  ["Structure and algorithms", "Pick the right shape for data, then the right way through it."],
+  ["Inside the machine", "Memory, processes and files: what your code is really asking for."],
+  ["Languages and machines", "Turn text into meaning, and meaning into execution."],
+  ["Data that survives", "Store it, find it fast, and keep it after a crash."],
+  ["Networks and many machines", "Unreliable links, many things at once, and partial failure."],
+  ["Learning machines", "The maths and mechanics under modern AI."],
+  ["Graphics and interfaces", "Simulate, draw and update within a frame."],
+  ["Down to the metal", "The layers everything else has been standing on."]
+];
+window.ITEMS = [
+// ---------- 1
+{id:"f-logic",stage:0,core:1,name:"Reasoning about code",lab:"search",
+ idea:"Code is correct for a reason. If you can state what is always true at each point, you can write it, debug it and check what an AI wrote. If you can't, you are guessing.",
+ learn:["Preconditions and postconditions","Loop invariants","Proving a loop ends","Edge cases: empty, one, full, duplicate","Debugging by hypothesis"],
+ do:["Write binary search from a blank file. Put the invariant in a comment before the loop, then test sizes 0, 1, 2 and 3.","Ask an AI to plant one subtle bug in a 40-line function. Find it by reasoning, before you run anything.","Take a bug you fixed recently. Write down the assumption that turned out to be false."],
+ q:[["What is a loop invariant, and which three things must you show about it?","A statement that is true every time the loop condition is checked. Show it is true before the first pass, that each pass keeps it true, and that together with the exit condition it gives you the result you want."],
+    ["An invariant shows the answer is right if the loop ends. What shows that it ends?","A quantity that strictly shrinks on every pass and can't go below a limit, such as hi - lo in binary search."],
+    ["Your test passes 99 times out of 100. What does that tell you?","The code depends on something you don't control, such as timing, ordering, uninitialised memory or a random seed. It is a bug with a hidden input. Find that input instead of re-running."],
+    ["Why change only one thing at a time when debugging?","Each run should separate two explanations. If you change two things and the bug goes away, you don't know which one mattered, or whether one hid the other."]]},
+{id:"f-bits",stage:0,core:1,name:"Bits, numbers and text",
+ idea:"Everything is bytes plus an agreement on how to read them. Many confusing bugs are two pieces of code holding different agreements.",
+ learn:["Binary and hexadecimal","Two's complement and overflow","Floating point","Endianness","Unicode and UTF-8"],
+ do:["Write a hex dump tool: offset, 16 bytes in hex, printable characters. Run it on a PNG and find its signature.","Encode and decode UTF-8 by hand for one ASCII letter, é and an emoji, then check against your language.","Predict 0.1 + 0.2 == 0.3 and explain the result from the binary form."],
+ q:[["What range does a signed 8-bit integer hold, and why is it lopsided?","-128 to 127. There are 256 patterns, half start with a 1 and are negative, and zero uses up one of the non-negative ones."],
+    ["Why isn't 0.1 + 0.2 exactly 0.3 in floating point?","0.1 and 0.2 have no finite binary expansion, so each is stored rounded. The rounded sum lands on a different double from the one nearest to 0.3."],
+    ["A file holds the bytes 01 00 00 00. What 32-bit integer is it?","1 if read little-endian, 16,777,216 if read big-endian. The bytes alone don't say; the format has to."],
+    ["Why can't you cut a UTF-8 string at any byte?","A character takes 1 to 4 bytes, so a cut can land inside one. Continuation bytes start with the bits 10, which lets you back up to a boundary."]]},
+{id:"f-cost",stage:0,core:1,name:"Cost and estimation",lab:"growth",
+ idea:"Before asking how fast something is, ask how its work grows. Then put real numbers on it. A two-minute estimate can rule out a design that would take days to build.",
+ learn:["Big-O and what it hides","Rough latency numbers","Back-of-envelope arithmetic","Best, average, worst and amortised","Latency and throughput"],
+ do:["Estimate how long your language takes to sum 100 million integers. Write the number down, then time it.","Estimate how much memory 10 million user records need, then build one million and measure.","Find a loop inside a loop in code you own. Work out the input size at which it takes one second."],
+ q:[["An O(n²) sort can beat an O(n log n) one. When?","When n is small. Big-O drops constant factors, and simple sorts have little overhead and good locality. Many library sorts switch to insertion sort for short runs."],
+    ["Appending to a dynamic array sometimes copies everything. Why is it still called O(1)?","Capacity grows by a constant factor, so copies get rarer as they get bigger. Spread over all appends, the total copying is proportional to n, which is O(1) amortised each."],
+    ["Roughly how do a cache hit, main memory, an SSD read and a cross-continent round trip compare?","About 1 ns, 100 ns, 100 µs and 100 ms. Each step is about 100 to 1,000 times slower, so where the data lives often matters more than the instructions."],
+    ["Can you improve throughput and make latency worse?","Yes. Batching does it: each item waits for the batch to fill, but the fixed cost is shared so more items finish per second."]]},
+{id:"f-measure",stage:0,core:1,name:"Measuring and optimising",lab:"amdahl",
+ idea:"Optimising is a search for the one thing that dominates. Measure, fix the largest cost, measure again. The order of attack is do less work, then arrange the data better, then tune the instructions.",
+ learn:["Profilers and flame graphs","Amdahl's law","Benchmark traps: warm-up, noise, dead code","Percentiles, not averages","Batching, caching, precomputing"],
+ do:["Write a word counter. Guess which function dominates, then profile it and compare.","Make it three times faster in separate steps. Log each change with the number before and after.","Find a change that should have helped and didn't. Explain why."],
+ q:[["A function takes 20% of the run. You make it infinitely fast. How much faster is the program?","1.25 times. The other 80% remains, so 1 / 0.8. This is Amdahl's law, and it is why you start with the largest share."],
+    ["Why report the 99th percentile as well as the mean?","A few very slow requests barely move the mean, but real users hit them. A page that makes 100 calls will often meet the slowest 1%."],
+    ["Your benchmark says a function takes 0 ns. What probably happened?","The compiler saw that the result is unused and removed the work. Use the result, or use the benchmark library's way of keeping it."],
+    ["What does a cache cost you?","Memory, plus the problem of stale data. You now need a rule for when an entry is wrong, and a cold cache can hide a slow path until the worst moment."]]},
+{id:"p-cli",stage:0,core:1,name:"Command-line tool",cat:"Command-Line Tool",size:"Small",needs:["f-logic","f-measure"],start:"Command line apps in Rust",
+ idea:"A small program with a clean contract: arguments and standard input in, standard output and an exit code out. The best place to practise the full loop on something small.",
+ learn:["Arguments, stdin, stdout, stderr","Exit codes","Streaming instead of loading","Buffering","Composing with pipes"],
+ predict:"How many MB per second will it process, and will reading, matching or printing dominate?",
+ do:["Print lines that match a word","Read from a file or from a pipe","Add line numbers, a count mode and correct exit codes","Handle a file larger than RAM"],
+ break:"Feed it an empty file, a file with no final newline, one 1 GB line and binary data. Pipe it into head and see what happens when the pipe closes.",
+ q:[["Why write errors to stderr rather than stdout?","So they don't get mixed into the data. The next program in a pipe reads stdout, and a person still sees the error."],
+    ["Printing a million lines one at a time is slow. Why, and what is the fix?","Unbuffered or line-buffered output makes a system call per line. Collect output in a buffer and write large blocks."],
+    ["How do you search a file bigger than memory?","Read fixed-size chunks and keep the unfinished line from the end of each chunk to join onto the next. Memory use then depends on the longest line, not the file."]]},
+// ---------- 2
+{id:"f-structures",stage:1,core:1,name:"Data structures",
+ idea:"A data structure is a bet about which operations you'll do most. Choosing well usually makes the algorithm obvious.",
+ learn:["Arrays and linked lists","Hash tables","Balanced trees and heaps","Graphs","Choosing by access pattern"],
+ do:["Build a hash table with resizing from a blank file. The README's C hash table tutorial is a good check afterwards.","Plot its insert time at load factors from 0.1 to 0.95.","For a phone book, a leaderboard and an undo history, name the structure and the operation that decided it."],
+ q:[["Hash table lookups are O(1) on average. When do they become O(n)?","When many keys land in the same bucket, through a bad hash function, an overfull table or an attacker choosing keys. Resizing and a randomly seeded hash defend against it."],
+    ["When would you pick a balanced tree over a hash table?","When order matters: range queries, the nearest key, sorted iteration, or a guaranteed O(log n) worst case."],
+    ["Linked lists insert in O(1). Why do arrays often win anyway?","You usually have to walk to the insert position, and each node can be a cache miss. Arrays sit in consecutive memory, so moving elements is often cheaper than chasing pointers."],
+    ["What does a binary heap promise, and what doesn't it?","The smallest item is at the root, with O(log n) insert and remove. It doesn't keep the rest sorted, so finding any other item is O(n)."]]},
+{id:"f-algorithms",stage:1,core:1,name:"Algorithms and problem solving",
+ idea:"There are only a few big moves: divide it, search it, remember sub-answers, go greedy with proof, or turn it into a problem already solved.",
+ learn:["Recursion","Divide and conquer","Graph search","Dynamic programming","Greedy choices and counterexamples"],
+ do:["Write merge sort and state what each call promises to its caller.","Solve edit distance three ways: plain recursion, with memory, then as a table. Count the calls each time.","Find coin values where taking the largest coin first gives a wrong answer."],
+ q:[["Which two properties make dynamic programming apply?","Overlapping subproblems, so remembering answers saves work, and optimal substructure, so a best answer is built from best sub-answers."],
+    ["When does breadth-first search find the shortest path?","When every edge costs the same. With different non-negative costs use Dijkstra; with negative edges, Bellman-Ford."],
+    ["How do you write a recursive function without tracing every call?","Trust its promise for smaller inputs. Handle the smallest case, make every call strictly smaller, and show that correct sub-answers combine into a correct answer."],
+    ["What do you do first when stuck on a hard problem?","Shrink it. Solve tiny cases by hand, drop a constraint, or write the brute force. The repeated work in the brute force usually points to the better algorithm."]]},
+{id:"p-template",stage:1,name:"Template engine",cat:"Template Engine",size:"Small",needs:["f-logic"],start:"A Template Engine",
+ idea:"Text with holes becomes a function that fills them. It is a compiler small enough to finish and understand in full.",
+ learn:["Tokenising","Compile once, run many times","Scopes","Escaping output"],
+ predict:"How much faster is a compiled template than one re-read on every render?",
+ do:["Fill in {{ name }}","Add if and for blocks","Compile the template to a function","Escape HTML by default"],
+ break:"Leave a tag unclosed, nest loops that reuse a variable name, and pass <script> as a value.",
+ q:[["Why compile a template rather than interpret it each time?","Parsing happens once. Each render then runs plain code, so the cost is shared across every render."],
+    ["Why should escaping be the default?","Forgetting it lets user text run as code in the page. With safe defaults, the dangerous choice has to be made on purpose."]]},
+{id:"p-regex",stage:1,core:1,name:"Regex engine",cat:"Regex Engine",size:"Medium",needs:["f-algorithms","f-structures"],start:"Regular Expression Matching Can Be Simple And Fast",
+ idea:"The clearest example of theory paying off. Two correct engines can differ by a factor of millions on the same input, purely because of the algorithm.",
+ learn:["Finite automata: NFA and DFA","Recursive parsing","Backtracking","State-set simulation"],
+ predict:"For a?ⁿaⁿ against n letters a, at which n does the backtracking version pass one second?",
+ do:["Match literals, dot and star with recursion","Parse the pattern into a tree","Turn the tree into an NFA","Track all states at once, then compare both engines"],
+ break:"Run (a+)+b on thirty letters a. Try an empty pattern, an empty string and nested stars.",
+ q:[["Why does backtracking blow up on some patterns?","It tries each way of splitting the input one after another and revisits the same (state, position) pairs. The number of splits can grow exponentially."],
+    ["How does tracking a set of states avoid that?","At each character it holds every state it could be in, at most once. The work is at most text length times pattern size."],
+    ["Why can't a true regular expression match balanced brackets of any depth?","It has a fixed number of states, and unlimited depth needs an unlimited counter. You need a stack, which means a parser."]]},
+// ---------- 3
+{id:"f-memory",stage:2,core:1,name:"Memory and caches",lab:"cache",
+ idea:"Memory looks like one flat array, but its speed depends on what you touched just before. Layout is often the largest optimisation left once the algorithm is right.",
+ learn:["Stack and heap","Pointers and lifetimes","Virtual memory and pages","Cache lines and locality","Leaks, use-after-free, overflow"],
+ do:["Sum a large 2D array by rows, then by columns. Predict the ratio first.","In C or Rust, print addresses of locals, heap blocks and functions. Draw the map.","Store a million points as an array of structs and as separate arrays. Time summing one field."],
+ q:[["Why is walking a big 2D array by columns slower when it is stored by rows?","Memory arrives in cache lines, usually 64 bytes. By rows you use the whole line. By columns you use one value per line and it may be evicted before you return."],
+    ["What does virtual memory give each process?","Its own private address space. The hardware translates page by page, so processes are isolated and pages can be shared, loaded late or swapped out."],
+    ["Why is returning a pointer to a local variable a bug in C?","The variable's stack frame is gone once the function returns. The next call reuses that memory, so the pointer reads whatever is there."],
+    ["Does garbage collection prevent leaks?","It prevents forgetting to free unreachable memory. It can't free what you still reference, so an ever-growing cache or listener list still leaks."]]},
+{id:"p-malloc",stage:2,core:1,name:"Memory allocator",cat:"Memory Allocator",size:"Medium",needs:["f-memory","f-structures"],start:"Malloc is not magic",
+ idea:"Hand out pieces of one big block, take them back in any order, and waste as little as possible. A few hundred lines that make pointers feel real.",
+ learn:["Block headers","Free lists","First fit and best fit","Fragmentation","Alignment"],
+ predict:"What share of memory will be wasted after a million random allocations and frees?",
+ do:["Hand out memory by moving one pointer","Add headers and a free list","Split large blocks, merge free neighbours","Add size classes and compare with the system malloc"],
+ break:"Free the same pointer twice, write one byte past a block, and allocate in an order that maximises fragmentation.",
+ q:[["free(p) gets no size. How does it know how much to release?","The allocator keeps it, typically in a header just before the block, or by which size-class region the address falls in."],
+    ["What are internal and external fragmentation?","Internal is waste inside a block, from rounding up. External is free memory split into pieces too small to use, even though the total would be enough."],
+    ["Why must returned memory be aligned?","Hardware reads some types fastest, or only, at addresses that are multiples of their size. malloc doesn't know the type, so it aligns for the strictest common one."]]},
+{id:"f-os",stage:2,core:1,name:"Processes, files and system calls",
+ idea:"Your program can't touch a disk or a network by itself. It asks the kernel, and each request crosses a boundary with a cost.",
+ learn:["Processes and threads","System calls","File descriptors","Pipes and signals","Scheduling and context switches"],
+ do:["Run strace, or your system's equivalent, on a small program and explain each kind of call you see.","Copy a file with 1-byte reads, then with 64 KB reads. Predict the ratio.","Write a program that starts another, waits for it and prints its exit code."],
+ q:[["What is a file descriptor?","A small integer that indexes your process's table of open files, pipes and sockets. Reading works the same on all of them, which is why pipes compose so well."],
+    ["Why is a system call slower than a function call?","It switches the CPU into kernel mode and back, saves state and validates arguments. So you batch: fewer, larger calls."],
+    ["What do threads share that processes don't?","The address space and open files. Sharing makes communication cheap and mistakes dangerous, since one thread can corrupt another's data."],
+    ["What happens on a context switch, and what is the hidden cost?","The kernel saves one thread's registers and loads another's. The hidden cost is that the caches now hold the wrong data."]]},
+{id:"p-shell",stage:2,core:1,name:"Shell",cat:"Shell",size:"Medium",needs:["f-os"],start:"Tutorial - Write a Shell in C",
+ idea:"A loop that reads a line, starts programs and connects them. It teaches the Unix process model better than any description.",
+ learn:["fork, exec and wait","Redirection by swapping descriptors","Pipelines","Signals and job control","Built-ins"],
+ predict:"How many processes per second can your shell start?",
+ do:["Run one command and wait","Add cd and exit as built-ins","Add > and <","Add pipes of any length","Handle Ctrl-C without dying"],
+ break:"Run yes | head -1. Try a missing command, a pipeline with a failing middle, and quotes that never close.",
+ q:[["Why must cd be built in?","The working directory belongs to a process. A child would change its own and exit, leaving the shell where it was."],
+    ["Why are fork and exec separate steps?","Between them the child can rearrange itself, for example pointing stdout at a file, before the new program starts. The program never has to know."],
+    ["Your pipeline hangs forever. What did you probably forget?","To close unused pipe ends. A reader sees end-of-file only when every copy of the write end is closed, including the parent's."]]},
+{id:"p-editor",stage:2,name:"Text editor",cat:"Text Editor",size:"Medium",needs:["f-structures","f-os"],start:"Build Your Own Text Editor",
+ idea:"Editing in the middle of a large text, many times a second, without the user noticing. A data-structure choice you can feel.",
+ learn:["Raw terminal mode","Escape codes","Gap buffers, ropes, piece tables","Undo","Redrawing only what changed"],
+ predict:"At what file size does typing at the start begin to lag?",
+ do:["Read keys in raw mode and draw the screen","Open, scroll and save","Insert and delete anywhere","Add search, then undo"],
+ break:"Open a 200 MB file, a file with tabs and emoji, and resize the window while typing.",
+ q:[["Why not hold the document as one long string?","Inserting near the start shifts everything after it, so each keystroke costs O(n). Ropes, gap buffers and piece tables make local edits cheap."],
+    ["How do you save without risking the file?","Write a temporary file, flush it to disk, then rename it over the original. A rename is atomic on POSIX file systems, so a crash leaves the old or the new file, never half."]]},
+// ---------- 4
+{id:"f-languages",stage:3,core:1,name:"Parsing and state machines",
+ idea:"Much of programming is turning a flat stream of symbols into structure. Tokenise, parse, walk the tree: the same pattern reads code, JSON and network protocols.",
+ learn:["Tokens and grammars","Recursive descent","Operator precedence","Syntax trees","State machines"],
+ do:["Write a calculator with brackets and correct precedence.","Write a JSON parser that gives the line and column of an error.","Draw the state machine for a string literal with escapes, then code it from the drawing."],
+ q:[["Why split tokenising from parsing?","Each gets simpler. The tokeniser deals with characters and whitespace; the parser sees only meaningful units."],
+    ["How does a recursive-descent parser get 1 + 2 * 3 right?","One function per precedence level. The addition level asks the multiplication level for its operands, so 2 * 3 is grouped first."],
+    ["Why is left recursion a problem there?","A rule like expr = expr + term makes the function call itself before consuming any input, so it never ends. Rewrite it as a loop over terms."],
+    ["When is an explicit state machine better than flags?","When behaviour depends on what came before. A state machine lists every allowed situation; three booleans allow eight, including ones that should be impossible."]]},
+{id:"p-emulator",stage:3,core:1,name:"Emulator or virtual machine",cat:"Emulator / Virtual Machine",size:"Medium",needs:["f-bits","f-languages"],start:"Write your Own Virtual Machine",
+ idea:"Fetch, decode, execute, repeat. Once you've written that loop, a computer stops being mysterious.",
+ learn:["Instruction encoding","Registers and program counter","Stack and calls","Memory maps","Dispatch cost"],
+ predict:"How many instructions per second will it run, and what does decoding cost?",
+ do:["Load a program into memory","Decode and run arithmetic and jumps","Add calls, memory and input","Run a real program, then profile the loop"],
+ break:"Run an unknown opcode, jump outside memory and overflow the stack. Compare registers with a known-good emulator, step by step.",
+ q:[["What does the program counter do on a jump?","It normally moves to the next instruction. A jump overwrites it, so the next fetch comes from somewhere else. Loops and ifs are all built from that."],
+    ["Stack machine or register machine: what's the trade?","Stack instructions are smaller and easy to generate, but you need more of them. Register instructions are larger and fewer, so there is less dispatch work."],
+    ["Why is a JIT faster than an interpreter?","An interpreter pays to decode and dispatch each time an instruction runs. A JIT translates hot code once to machine code and runs that directly."]]},
+{id:"p-language",stage:3,core:1,name:"Programming language",cat:"Programming Language",size:"Large",needs:["f-languages","p-emulator"],start:"Crafting interpreters",
+ idea:"You decide what programs mean. Scope, closures and errors stop being trivia once you have to implement them.",
+ learn:["Tree-walking evaluation","Environments and closures","Bytecode","Garbage collection","Useful errors"],
+ predict:"How much slower than Python is your fib(30), and what will bytecode gain you?",
+ do:["Evaluate arithmetic","Variables, if and while","Functions and closures","Compile to bytecode","Collect garbage"],
+ break:"Recurse without end, shadow a variable inside a closure, and make the collector run on every allocation.",
+ q:[["What does a closure capture?","The function's code together with the environment it was defined in. It keeps the variables themselves alive, so later changes are visible."],
+    ["Lexical or dynamic scope: what's the difference?","Lexical scope finds a name where the function was written; dynamic scope looks at whoever called it. Lexical lets you understand a function by reading it."],
+    ["How does mark-and-sweep decide what to free?","It starts from the roots, such as the stack and globals, marks everything reachable, then frees the rest. Cycles are no problem, unlike plain reference counting."]]},
+// ---------- 5
+{id:"f-storage",stage:4,core:1,name:"Storage and durability",
+ idea:"Written is not the same as safe. Data passes through several buffers before it reaches the disk, and a crash can land between any two of them.",
+ learn:["Page cache and fsync","Write-ahead logs","B-trees and LSM trees","Sequential and random access","Checksums"],
+ do:["Append 10,000 records with an fsync each, then with one at the end. Predict the ratio.","Write a log that detects a half-written final record by checksum. Test it by cutting the file at every byte.","Sketch how 100 million keys sit in a B-tree and count the page reads for one lookup."],
+ q:[["write() returned success and the power failed. Is the data safe?","Not necessarily. It may only be in the operating system's memory. You need fsync to succeed, and for a new file usually an fsync of its directory too."],
+    ["How does a write-ahead log make a change survive a crash?","The intended change is logged and flushed before the main data is touched. After a crash you replay complete records and discard an incomplete tail."],
+    ["Why do databases use wide B-trees rather than binary trees?","A disk read fetches a whole page, so put hundreds of keys in it. With about 200 children per node, 100 million keys need about four levels rather than 27."],
+    ["B-tree or LSM tree?","B-trees update in place and read quickly. LSM trees batch writes into sorted files, which suits heavy writes, but reads may check several files and merging runs in the background."]]},
+{id:"p-git",stage:4,core:1,name:"Git",cat:"Git",size:"Medium",needs:["f-structures","f-storage"],start:"ugit: Learn Git Internals",
+ idea:"A content-addressed store with a graph on top. A tiny idea that explains commands you may have memorised for years.",
+ learn:["Hashing content","Blobs, trees, commits","Directed acyclic graphs","Refs","Diff and merge"],
+ predict:"Commit a 1-line change to a 10 MB file. How much does your repository grow?",
+ do:["Store and fetch files by hash","Snapshot a directory as a tree","Add commits, log and checkout","Add branches","Merge from a common ancestor"],
+ break:"Edit one byte of a stored object, stop a commit halfway, and merge two branches that changed the same line.",
+ q:[["What is a branch?","A name pointing at one commit. Creating one writes a few bytes, which is why branches are cheap."],
+    ["Why does changing an old commit change every later one?","A commit's hash covers its content, including its parent's hash. Change one and its hash changes, so every descendant must too."],
+    ["What does the common ancestor add to a merge?","It shows who changed what. If only one side differs from the ancestor, take that side. If both do, it is a conflict."]]},
+{id:"p-database",stage:4,core:1,name:"Database",cat:"Database",size:"Large",needs:["f-storage","f-structures"],start:"From B+Tree To SQL in 3000 Lines",
+ idea:"The project where everything meets: data structures, files, parsing, concurrency and promises you must keep during a crash.",
+ learn:["Append-only logs","Indexes","Transactions and isolation","Query parsing","Compaction"],
+ predict:"How many durable writes per second, and how many if you group them?",
+ do:["Get and set, saved to a log","Recover after a kill at any point","Add an index on disk","Add range queries","Add transactions"],
+ break:"Kill it in a loop during writes and check that every confirmed write is still there. Then truncate the last file.",
+ q:[["What does an index cost?","Extra space, and extra work on each write, since every index must be updated. It pays off only if reads use it."],
+    ["What does atomic mean in a transaction?","All of it happens or none does, even across a crash. Usually a single commit record in the log is the deciding moment."],
+    ["How can grouping commits raise throughput without losing safety?","Several transactions share one fsync, and none is confirmed until it completes. Each waits slightly longer, and the expensive step is shared."]]},
+{id:"p-search",stage:4,name:"Search engine",cat:"Search Engine",size:"Medium",needs:["f-structures","f-algorithms"],start:"Finding Important Words in Text Using TF-IDF",
+ idea:"Do the work before the question arrives. Turn documents inside out so a query touches only what could match.",
+ learn:["Inverted indexes","Tokenising and stemming","TF-IDF and ranking","Intersecting lists","Precision and recall"],
+ predict:"How large is the index compared with the text?",
+ do:["Scan every document for a word","Build an inverted index","Rank by TF-IDF","Add phrase queries"],
+ break:"Search for the most common word, a word that isn't there, and text in another script.",
+ q:[["What is an inverted index?","A map from each word to the documents that contain it. A query reads a few lists rather than every document."],
+    ["Why does TF-IDF weigh down common words?","A word found in nearly every document says little about any of them. Inverse document frequency shrinks it, so rare, telling words decide the ranking."]]},
+// ---------- 6
+{id:"f-network",stage:5,core:1,name:"Networking",
+ idea:"The network loses, delays, repeats and reorders. Every protocol is an answer to one of those problems, with a price.",
+ learn:["Layers: Ethernet, IP, TCP, HTTP","TCP and UDP","DNS","Framing messages","Timeouts and retries"],
+ do:["Write a TCP echo server and client, then a UDP pair. Note what the operating system does for you in each.","Capture one web page load with Wireshark or tcpdump and label each packet's purpose.","Send two messages quickly over TCP and show they can arrive in one read. Fix it with framing."],
+ q:[["You sent two messages over TCP and received them as one. Is that a bug?","Not in TCP. It delivers a stream of bytes with no message boundaries. You add them, with a length prefix or a delimiter."],
+    ["When is UDP the better choice?","When late data is useless, as in calls and games, or when you want your own reliability rules. TCP holds newer data back while it resends lost data."],
+    ["A request timed out. Did it happen?","You can't tell. The request or the reply may have been lost. Make requests idempotent, for example with a unique id, so retrying is safe."],
+    ["Bandwidth is huge but the transfer is slow. Why might that be?","Round trips. If each step waits for a reply, latency sets the speed. Send more before waiting, reuse connections or combine requests."]]},
+{id:"f-concurrency",stage:5,core:1,name:"Concurrency",
+ idea:"When two things happen at once, count the ways their steps can interleave. Most concurrency bugs are an ordering nobody imagined.",
+ learn:["Race conditions","Locks and deadlock","Atomics","Event loops and thread pools","Queues and backpressure"],
+ do:["Increment one counter from ten threads, watch it come out wrong, and explain it with a table of steps.","Write a bounded queue with blocking put and take.","Build a deadlock on purpose, then remove it by ordering the locks."],
+ q:[["Why isn't counter += 1 safe across threads?","It is a read, an add and a write. Two threads can read the same value and both write back the same result, losing one update."],
+    ["What are the four conditions for deadlock?","Mutual exclusion, holding one lock while waiting for another, no forced release, and a circular wait. Break any one; a fixed lock order breaks the circle."],
+    ["What suits an event loop, and what ruins it?","Many connections that mostly wait. One long computation blocks everyone, so move heavy work elsewhere."],
+    ["Why should a queue have a limit?","If work arrives faster than it is done, an unlimited queue grows until memory or patience runs out. A limit makes the sender slow down or fail early."]]},
+{id:"p-webserver",stage:5,core:1,name:"Web server",cat:"Web Server",size:"Medium",needs:["f-network","f-concurrency"],start:"Let’s Build A Web Server",
+ idea:"Parse text from strangers, answer correctly, and do it for thousands of them at once.",
+ learn:["HTTP requests and responses","Sockets","Keep-alive","Threads against event loops","Handling hostile input"],
+ predict:"How many requests per second, and what fails first at 10,000 open connections?",
+ do:["Answer one request with fixed text","Parse the request line and headers","Serve files safely","Handle many clients","Load-test and profile"],
+ break:"Request ../../etc/passwd, send headers one byte per second, send a wrong Content-Length and disconnect halfway.",
+ q:[["How does a server know a request body has ended?","From Content-Length, or from chunked encoding, which marks its own end. The connection staying open says nothing."],
+    ["Why does one thread per connection stop scaling?","Each thread needs a stack and scheduling, even when idle. With thousands of mostly waiting clients, an event loop does the same with a few threads."],
+    ["How do you stop ../ from escaping the web root?","Resolve the full path, following links, and then check it is still inside the root. Filtering the text alone misses encoded forms."]]},
+{id:"p-network",stage:5,core:1,name:"Network stack",cat:"Network Stack",size:"Large",needs:["f-network","f-bits"],start:"Let's code a TCP/IP stack",
+ idea:"Build reliability out of something unreliable, one packet at a time, from raw bytes up.",
+ learn:["Ethernet frames and ARP","IP and ICMP","The TCP handshake","Sequence numbers and retransmission","Flow and congestion control"],
+ predict:"With 1% of packets dropped, what happens to your throughput?",
+ do:["Read raw frames and answer ARP","Answer a ping","Complete a TCP handshake","Send data and handle loss","Fetch a page with curl"],
+ break:"Drop, delay, duplicate and reorder packets on purpose. On Linux, tc netem does it for you.",
+ q:[["Why does TCP need three messages to connect?","Each side has to send its starting sequence number and learn that the other received it. The middle message does two jobs at once."],
+    ["Flow control or congestion control: which protects what?","Flow control protects the receiver, through its advertised window. Congestion control protects the network, by backing off when it sees loss or delay."],
+    ["How does the sender decide a packet is lost?","No acknowledgement within a timeout based on measured round trips, or several duplicate acknowledgements, which suggest a gap."]]},
+{id:"p-bittorrent",stage:5,name:"BitTorrent client",cat:"BitTorrent Client",size:"Medium",needs:["f-network","f-concurrency"],start:"Building a BitTorrent client from the ground up in Go",
+ idea:"Download from people you don't trust and still get exactly the right file.",
+ learn:["Bencode","Trackers and peers","Piece hashes","Pipelining requests","Choosing pieces"],
+ predict:"How does speed change from 1 to 30 peers, and what flattens it?",
+ do:["Parse a .torrent file","Get peers from the tracker","Do the handshake and fetch one piece","Download from many peers and verify","Test with a Linux distribution image"],
+ break:"Have a peer send bad data, stop responding halfway, or claim pieces it doesn't have.",
+ q:[["How can you trust data from strangers?","The torrent file holds a hash for every piece. You hash what arrives and throw away anything that doesn't match."],
+    ["Why fetch the rarest piece first?","It spreads scarce pieces quickly, so the swarm survives if the few peers holding them leave."]]},
+{id:"p-docker",stage:5,core:1,name:"Containers (Docker)",cat:"Docker",size:"Medium",needs:["f-os","p-shell"],start:"Linux containers in 500 lines of code",
+ idea:"A container is an ordinary process with a restricted view. There is no small computer inside.",
+ learn:["Namespaces","cgroups","Changing the root file system","Layered images","What isolation does not cover"],
+ predict:"How long does your container take to start, compared with a plain process?",
+ do:["Run a process with its own hostname","Give it its own process ids and root file system","Limit its memory","Stack read-only layers with a writable one"],
+ break:"Use more memory than allowed, start processes without end, and list what the container can still see of the host. Use a throwaway Linux VM.",
+ q:[["Namespaces or cgroups: which does what?","Namespaces limit what a process can see, such as process ids, mounts and network. Cgroups limit what it can use, such as CPU and memory."],
+    ["Why does a container start faster than a virtual machine?","It shares the host's running kernel, so nothing boots. The price is weaker isolation, since a kernel bug affects everyone."],
+    ["Why are images built in layers?","Identical layers are stored and downloaded once, and shared between images. Containers write to their own thin layer on top."]]},
+{id:"p-blockchain",stage:5,name:"Blockchain",cat:"Blockchain / Cryptocurrency",size:"Medium",needs:["f-network","p-git"],start:"Learn Blockchains by Building One",
+ idea:"Agreement between machines that don't trust each other. Learn it for the consensus problem, whatever you think of the coins.",
+ learn:["Hash chains","Proof of work","Digital signatures","Forks and longest chain","Merkle trees"],
+ predict:"How does mining time change with each extra leading zero?",
+ do:["Chain blocks by hash","Add proof of work","Sign transactions","Sync two nodes and settle a fork"],
+ break:"Rewrite an old block, spend the same coin on two nodes, and give one node most of the computing power.",
+ q:[["What does proof of work prove?","That someone spent computing effort. It is slow to produce and instant to check, so rewriting history means redoing all that work faster than everyone else."],
+    ["Hashes link the blocks. Why isn't that enough?","Anyone could recompute the whole chain after a change. Hashes make tampering visible; the cost of work, or stake, makes it expensive."]]},
+{id:"p-distributed",stage:5,name:"Distributed log (Kafka-like)",cat:"Distributed Systems",size:"Large",needs:["f-storage","f-network","f-concurrency"],start:"Kafka-like System",
+ idea:"Keep copies in step while machines fail in part. The question is always what you promise, and to whom, when the network splits.",
+ learn:["Partitions and offsets","Replication","Leaders and followers","Delivery guarantees","Consensus"],
+ predict:"How much throughput do you lose waiting for two copies to confirm?",
+ do:["An append-only log with offsets","Producers and consumers over the network","Split a topic into partitions","Copy to a follower","Take over when the leader dies"],
+ break:"Pause the leader without killing it, cut the network between copies, and kill a consumer after it works but before it reports.",
+ q:[["Why is exactly-once delivery so hard?","After a lost reply the sender can't know whether to resend. Systems deliver at least once and make processing idempotent, or store the result and the offset together."],
+    ["Why does consensus need a majority?","Any two majorities share a member, so two halves of a split network can't both decide. Five nodes survive two failures."]]},
+{id:"p-bot",stage:5,name:"Bot",cat:"Bot",size:"Small",needs:["f-network"],start:"Roll your own IRC bot",
+ idea:"A long-running program that lives on someone else's service. Small to start; the learning is in staying up and behaving well.",
+ learn:["Webhooks and polling","Tokens and secrets","Rate limits","Reconnecting","Conversation state"],
+ predict:"How quickly will it reply, and which step takes the longest?",
+ do:["Connect and reply to one command","Keep state between messages","Reconnect after a drop","Respect rate limits"],
+ break:"Cut the network for a minute, deliver the same event twice, and send 100 messages at once.",
+ q:[["Webhook or polling?","A webhook gives low delay and no wasted calls, but needs a public address. Polling works behind any firewall, at the cost of delay and empty requests."],
+    ["Why add randomness to retry delays?","If every client waits the same time they all return together and knock the service over again. Jitter spreads them out."]]},
+// ---------- 7
+{id:"f-math",stage:6,core:1,name:"Maths for graphics and AI",
+ idea:"Vectors, matrices and slopes. Learn them as pictures you can code, and both 3D graphics and neural networks open up.",
+ learn:["Vectors and dot products","Matrices as transformations","Derivatives and the chain rule","Gradient descent","Probability basics"],
+ do:["Rotate and scale a square with a 2×2 matrix and draw it. Then swap the order.","Fit a line to points with gradient descent and no libraries. Plot the error.","Check a derivative you worked out by hand against (f(x+h) - f(x-h)) / 2h."],
+ q:[["What does a dot product tell you?","How far two vectors point the same way, scaled by their lengths. Zero means they are perpendicular. It drives both lighting and similarity search."],
+    ["Why does the order of matrix multiplication matter?","Each matrix is an action. Rotating then moving ends somewhere different from moving then rotating."],
+    ["What does the gradient tell you?","The direction of steepest increase and how steep it is. To reduce an error, step the opposite way."],
+    ["Your training error jumps around or explodes. What do you check first?","The step size. Too large and each step overshoots the valley. Try ten times smaller."]]},
+{id:"p-neural",stage:6,core:1,name:"Neural network",cat:"Neural Network",size:"Medium",needs:["f-math"],start:"Neural Networks: Zero to Hero",
+ idea:"Multiply, add, bend, repeat, then nudge every number to be slightly less wrong. Writing the backward pass yourself removes the magic.",
+ learn:["Forward pass","Loss functions","Backpropagation","Optimisers","Overfitting"],
+ predict:"What loss should an untrained 10-class classifier give? Work it out before you run it.",
+ do:["One neuron by hand","Build automatic differentiation for single numbers","Train a small network on two spirals","Classify handwritten digits","Compare your gradients with numerical ones"],
+ break:"Start all weights at zero, remove the nonlinearity, shuffle the labels, and set the learning rate 100 times too high.",
+ q:[["Why does a network need nonlinear functions between layers?","Without them, stacked linear layers collapse into a single linear layer, and depth adds nothing."],
+    ["What is backpropagation?","The chain rule applied from the output back, reusing shared results. It gives every gradient for a small multiple of the cost of one forward pass."],
+    ["What loss should an untrained 10-class classifier show?","About ln 10, or 2.3, since it should give each class roughly 1 in 10. A much higher value points to bad initialisation."]]},
+{id:"p-visual",stage:6,name:"Visual recognition",cat:"Visual Recognition System",size:"Medium",needs:["p-neural"],start:"License Plate Recognition",
+ idea:"A pipeline: find the thing, clean it up, name it. Most errors come from the data and the hand-offs, not the model.",
+ learn:["Convolutions","Detection and classification","Data augmentation","Precision and recall","Error analysis"],
+ predict:"Which stage of the pipeline will cause most of the errors?",
+ do:["Find candidate regions","Separate and clean the parts","Train a classifier","Measure each stage alone","Look at every failure and group them"],
+ break:"Try it in the dark, at an angle, blurred, and with an image that has nothing to find.",
+ q:[["Why use convolutions for images?","The same small filter is reused at every position, so there are far fewer weights and a pattern is recognised wherever it appears."],
+    ["A detector is 99% accurate and useless. How?","If only 1% of cases are positive, always answering no scores 99%. Look at precision and recall."]]},
+{id:"p-ai",stage:6,name:"AI model (LLM, diffusion, RAG)",cat:"AI Model",size:"Large",needs:["p-neural","f-measure"],start:"A Large Language Model (LLM)",
+ idea:"Build a small version of the tool you use every day. You'll learn what it can't know as well as what it can.",
+ learn:["Tokenisation","Embeddings","Attention","Sampling","Evaluation"],
+ predict:"What will your tiny model get right after an hour of training, and what will it never get right?",
+ do:["Predict the next character from counts","Add embeddings and attention","Train on one book","Sample at different temperatures","Write a test that measures quality"],
+ break:"Give it words it never saw, test on training data and note the difference, and set the temperature to 0 and then very high.",
+ q:[["What does attention do?","For each token it weighs the others by relevance and mixes in their information. The weights are computed from the content itself."],
+    ["Why do language models state false things confidently?","They are trained to produce likely text, not to check facts. Fluent and true often coincide, and nothing in the basic training objective marks where they don't."]]},
+// ---------- 8
+{id:"p-3d",stage:7,name:"3D renderer",cat:"3D Renderer",size:"Medium",needs:["f-math"],start:"Ray Tracing in One Weekend",
+ idea:"Ask one question per pixel: what light arrives here? A few pages of maths turn into a picture.",
+ learn:["Rays and intersections","Shading","Sampling and noise","Rasterising","Acceleration structures"],
+ predict:"How does render time change when you double the width and height? When you double the spheres?",
+ do:["Write an image file","Hit one sphere","Add light, shadow and reflection","Add a bounding-volume tree and measure"],
+ break:"Put the camera inside a sphere, use a zero-length ray, and look for speckles caused by rounding.",
+ q:[["Ray tracing or rasterising?","Ray tracing asks, for each pixel, which object is there. Rasterising asks, for each triangle, which pixels it covers. The second is faster; the first makes shadows and reflections natural."],
+    ["Why does noise fade so slowly as you add samples?","Random sampling error falls with the square root of the count. Half the noise needs four times the samples."]]},
+{id:"p-physics",stage:7,name:"Physics engine",cat:"Physics Engine",size:"Medium",needs:["f-math"],start:"How to Create a Custom Physics Engine",
+ idea:"Move everything a little, find what overlaps, push it apart, sixty times a second, without the pile exploding.",
+ learn:["Integration methods","Broad and narrow phase","Impulses and friction","Fixed time steps","Spatial partitioning"],
+ predict:"At how many bodies does checking every pair miss the 16 ms frame?",
+ do:["Falling and bouncing circles","Collide circles and boxes","Resolve with impulses","Add a grid so you test fewer pairs"],
+ break:"Stack ten boxes, fire a bullet through a thin wall, and double the time step.",
+ q:[["Why use a fixed time step?","Results stay stable and repeatable. If the step follows the frame rate, a slow frame means a big step, and stacks jitter or objects pass through walls."],
+    ["Why split collision into two phases?","Exact tests are expensive, and testing all pairs grows as n². A cheap first pass discards pairs that can't touch."]]},
+{id:"p-game",stage:7,name:"Game",cat:"Game",size:"Medium",needs:["f-logic","f-structures"],start:"Space Invaders from Scratch",
+ idea:"Input, update, draw, all in 16 milliseconds. Games are strict about time in a way most software isn't.",
+ learn:["The game loop","Separating state from drawing","Collision","State machines","Frame budgets"],
+ predict:"What share of the frame goes to logic and what share to drawing?",
+ do:["Move a shape with the keyboard","Add enemies and collisions","Add score, lives and screens","Make speed independent of frame rate"],
+ break:"Pause for ten seconds in a debugger, press every key at once, and run at 30 and 144 frames per second.",
+ q:[["Why multiply movement by elapsed time?","So speed is per second, not per frame. Otherwise a faster computer plays a faster game."],
+    ["Why keep game state apart from drawing?","You can test, save or replay the rules without a screen, and change the look without touching the logic."]]},
+{id:"p-voxel",stage:7,name:"Voxel engine",cat:"Voxel Engine",size:"Large",needs:["p-3d","f-memory"],start:"Let's Make a Voxel Engine",
+ idea:"A world of millions of blocks where the trick is what you don't store and don't draw.",
+ learn:["Chunks","Hidden-face removal","Greedy meshing","Memory layout","Streaming the world"],
+ predict:"How many triangles does a 16×16×16 solid chunk need before and after removing hidden faces?",
+ do:["Draw one cube, then a chunk","Skip faces that touch another block","Merge flat areas","Load and unload chunks as you move"],
+ break:"Fill a chunk as a 3D chessboard, which is the worst case, and edit blocks on a chunk border.",
+ q:[["Why split the world into chunks?","An edit rebuilds only one small mesh, and far or hidden chunks can be skipped or unloaded."],
+    ["How much does hiding internal faces save in a solid 16³ chunk?","From 24,576 faces (4,096 blocks × 6) to 1,536 (6 sides × 256), which is 16 times fewer."]]},
+{id:"p-ar",stage:7,name:"Augmented reality",cat:"Augmented Reality",size:"Medium",needs:["f-math","p-3d"],start:"Augmented Reality with Python and OpenCV",
+ idea:"Work out where the camera is from what it sees, then draw as if you were there.",
+ learn:["Camera models","Feature matching","Homographies","Rejecting outliers","Tracking over time"],
+ predict:"How many wrong matches can it take before the overlay jumps?",
+ do:["Find a known image in a photo","Compute the homography","Place a flat picture on it","Place a 3D model, then run on video"],
+ break:"Cover half the marker, add motion blur, and use a marker with a repeating pattern.",
+ q:[["What does a homography map?","One flat plane to another view of it. It works for a poster on a wall and fails for a scene with depth."],
+    ["How does RANSAC cope with bad matches?","It fits to small random samples and keeps the fit that most matches agree with, so outliers don't drag the answer."]]},
+{id:"p-frontend",stage:7,name:"Front-end framework",cat:"Front-end Framework / Library",size:"Medium",needs:["f-structures","f-algorithms"],start:"Build your own React",
+ idea:"Describe the screen you want and let the library work out the smallest change. Build it once and framework rules stop being superstition.",
+ learn:["Virtual DOM","Tree diffing","Keys","Hooks and state","Scheduling work"],
+ predict:"For a 10,000-row list with one change, how do redrawing and diffing compare?",
+ do:["Turn objects into DOM nodes","Diff two trees","Add function components and state","Add keys and effects"],
+ break:"Reorder a keyed and an unkeyed list with text typed in the inputs. Call a hook inside an if.",
+ q:[["Why do lists need stable keys?","They tell the diff which item is which. With indexes as keys, a reorder looks like every row changing, and input state sticks to the wrong row."],
+    ["Why can't you call React hooks inside an if?","State is matched to hooks by call order. Skip one and each later hook reads its neighbour's state."]]},
+{id:"p-browser",stage:7,name:"Web browser",cat:"Web Browser",size:"Large",needs:["f-languages","f-network"],start:"Browser Engineering",
+ idea:"Network, parser, layout, graphics and a language runtime in one program. A tour of most of this list.",
+ learn:["HTML and CSS parsing","The box model and layout","Painting","The event loop","Security boundaries"],
+ predict:"For a long page, which is slowest: parsing, layout or painting?",
+ do:["Fetch a page and show its text","Parse HTML into a tree","Apply CSS","Lay out blocks and inline text","Follow links and scroll"],
+ break:"Give it unclosed tags, a 10 MB page, circular redirects and a style that conflicts with itself.",
+ q:[["What are the steps from HTML to pixels?","Parse HTML and CSS into trees, work out styles, compute layout, then paint and composite the result."],
+    ["Why is changing a width more expensive than changing a colour?","A width can move other elements, so layout runs again before painting. A colour needs only painting."]]},
+// ---------- 9
+{id:"p-processor",stage:8,name:"Processor",cat:"Processor",size:"Large",needs:["f-bits","p-emulator"],start:"From Blinker to RISC-V",
+ idea:"Everything so far runs on this. Hardware is not a list of steps: it all happens at once, on each tick.",
+ learn:["Logic gates and flip-flops","Hardware description languages","The datapath","Clock and timing","Pipelines and hazards"],
+ predict:"How many clock cycles does one instruction take in your first design?",
+ do:["Blink an LED in simulation","Build an ALU and registers","Decode and run instructions","Run a compiled program","Add a pipeline"],
+ break:"Use a result in the very next instruction, branch the wrong way, and raise the clock until timing fails.",
+ q:[["Combinational or sequential logic?","Combinational output depends only on current inputs. Sequential logic remembers, changing its stored state on a clock edge."],
+    ["What does a pipeline improve, and what gets in the way?","More instructions finish per second, though one alone is no faster. Hazards get in the way: waiting for a result, or guessing a branch wrongly."]]},
+{id:"p-os",stage:8,name:"Operating system",cat:"Operating System",size:"Very large",needs:["f-os","f-memory","p-malloc"],start:"Writing an OS in Rust",
+ idea:"No library to call and nobody to catch you. You provide what every other project took for granted.",
+ learn:["Booting","Interrupts","Paging","Scheduling","User and kernel mode"],
+ predict:"How many context switches per second can your kernel do?",
+ do:["Boot and print a letter","Handle interrupts and the keyboard","Turn on paging","Allocate memory","Switch between two tasks","Run a program in user mode"],
+ break:"Divide by zero, touch unmapped memory, and write a task that never gives up the CPU. Use an emulator such as QEMU.",
+ q:[["How does the kernel take the CPU back from an endless loop?","A hardware timer interrupts at intervals and jumps to kernel code, which can then run another task."],
+    ["What happens on a page fault?","The CPU finds no valid mapping and jumps to the kernel. The kernel may load or allocate the page and resume, or stop the program if the access was illegal."]]}
+];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),main=$("#main"),I=window.ITEMS,S=window.STAGES,T=window.TUTORIALS;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const by=Object.fromEntries(I.map(i=>[i.id,i])),isP=i=>i.id[0]==="p";
+// Tutorial ids come from the URL, so reordering the README keeps ticks.
+T.forEach(t=>{let h=5381;for(const c of t.u)h=(h*33^c.charCodeAt(0))>>>0;t.id="t"+h.toString(36);t.doc=(I.find(i=>i.cat===t.c)||{id:"uncategorized"}).id});
+const LOOP=[
+["design","Design","Before you code, decide the data layout, what must always be true and what could go wrong.","Half a page: data layout, what must stay true, what could break"],
+["predict","Predict","Commit to a number before you measure. Being wrong is where you learn.","Your number, and why you believe it"],
+["build","Build","Write the core idea by hand. Let AI do the plumbing.","Link to your code, and decisions you made on the way"],
+["break","Break and measure","Profile it, crash it and feed it nonsense.","What you tried, what happened, the numbers you got"],
+["explain","Explain","Close the gap between what you predicted and what you saw.","Teach it to a friend: how it works, and why your prediction was off"]];
+const DAYS=[1,3,7,21,60];
+let state={},ready=false,open={},mode="",filters={s:"",l:"",c:"",d:""},all=true;
+try{all=localStorage.getItem("byox-all")!=="0"}catch{}
+
+/* ---- saving: one document per item, one write at a time ---- */
+let col=null;const dirty=new Set(),busy=new Set(),timers={};
+const say=t=>$("#save").textContent=t;
+const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+const doc=id=>state[id]||{};
+function change(id,fn,wait=0){
+  if(!ready)return;
+  const d=structuredClone(doc(id));fn(d);d.at=Date.now();state[id]=d;dirty.add(id);
+  ls("byox-draft-"+id,JSON.stringify(d));say("Saving…");
+  clearTimeout(timers[id]);timers[id]=setTimeout(flush,wait,id);
+}
+async function flush(id){
+  if(busy.has(id)||!dirty.has(id))return;
+  if(!col){dirty.delete(id);ls("byox-"+id,JSON.stringify(state[id]));ls("byox-draft-"+id,null);say(localMsg());return}
+  busy.add(id);let bad=false;
+  try{dirty.delete(id);const d=state[id];
+    const c=col;try{await c.doc(id).set(d)}catch(e){if(e?.code!=="unavailable")throw e;await new Promise(r=>setTimeout(r,800+Math.random()*900));await col.doc(id).set(d)}
+    if(!dirty.has(id))ls("byox-draft-"+id,null);
+  }catch(e){bad=true;dirty.add(id);
+    if(e?.code==="invalid_argument"){busy.delete(id);return goLocal()}} // this visitor may not write here
+  busy.delete(id);
+  if(!bad&&dirty.has(id)){clearTimeout(timers[id]);timers[id]=setTimeout(flush,700,id)} // edited during the write
+  say(bad?"Not saved yet. Your next change tries again":dirty.size?"Saving…":"Saved");
+}
+const flushAll=()=>{for(const id of dirty)flush(id)};
+addEventListener("pagehide",flushAll);document.addEventListener("visibilitychange",()=>document.hidden&&flushAll());
+function drafts(){for(const id of IDS){const s=ls("byox-draft-"+id);if(!s)continue;
+  try{const d=JSON.parse(s);if((d.at||0)>(doc(id).at||0)){state[id]=d;dirty.add(id);flush(id)}else ls("byox-draft-"+id,null)}catch{ls("byox-draft-"+id,null)}}}
+const IDS=[...I.map(i=>i.id),"uncategorized"];
+const canStore=(()=>{ls("byox-probe","1");const ok=ls("byox-probe")==="1";ls("byox-probe",null);return ok})();
+const stored=()=>{const o={};for(const id of IDS){try{const d=JSON.parse(ls("byox-"+id));if(d)o[id]=d}catch{}}return o};
+const localMsg=()=>canStore?"Saved in this browser":"This browser blocks saving. Copy a backup before you leave";
+let run=0,stop=null;
+function local(){run++;stop?.();stop=null;col=null;$("#solo").hidden=true;Object.assign(state,stored());ready=true;drafts();say(localMsg());draw()}
+// Keep using this browser from now on, and carry over whatever is on screen.
+function goLocal(){ls("byox-mode","local");const now=state;state={};run++;stop?.();stop=null;col=null;merge(stored(),false);merge(now,false);
+  for(const id in state){ls("byox-"+id,JSON.stringify(state[id]));ls("byox-draft-"+id,null);dirty.delete(id)}
+  ready=true;$("#solo").hidden=true;say(localMsg());if(!/TEXTAREA/.test(document.activeElement?.tagName))draw()}
+
+/* ---- moving progress between copies ---- */
+const obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{};
+function clean(d){d=obj(d);const o={at:+d.at||0,s:{},t:{},n:{},q:{}};
+  for(const k in obj(d.s))o.s[k]=!!d.s[k];for(const k in obj(d.t))o.t[k]=d.t[k]?1:0;for(const k in obj(d.n))o.n[k]=String(d.n[k]??"");
+  for(const k in obj(d.q)){const r=obj(d.q[k]);o.q[k]={l:Math.max(0,Math.floor(+r.l||0)),due:+r.due||0}}return o}
+// Newer wins where both copies have something. Nothing that only one copy has is lost.
+function merge(docs,save=true){let n=0;for(const id of IDS){if(!docs[id])continue;const x=clean(docs[id]),y=clean(state[id]),[a,b]=x.at>y.at?[y,x]:[x,y];
+  const m={at:b.at,s:{...a.s,...b.s},t:{...a.t,...b.t},q:{...a.q,...b.q},n:{...a.n}};for(const k in b.n)if(b.n[k].trim()||!m.n[k])m.n[k]=b.n[k];
+  n++;if(save)change(id,d=>{for(const k in d)delete d[k];Object.assign(d,m)});else state[id]=m}return n}
+const pack=()=>JSON.stringify({app:"byox",v:1,docs:state});
+function restore(text){let d;try{d=JSON.parse(text)}catch{return"That isn't a complete backup. Copy all of it and try again."}
+  if(d?.app!=="byox"||!d.docs)return"That isn't a backup from this tracker.";
+  const n=merge(obj(d.docs));return n?`Added progress for ${n} stop${n>1?"s":""}.`:"That backup has no progress in it."}
+let told="";
+function backup(){const solo=!window.claude?.use,other=col?Object.keys(stored()).length:0;
+  return `<div class="band wrap"><h1>Backup and move</h1><p style="margin-top:12px">${col?"Your progress is saved privately to your Claude account.":canStore?"Your progress is saved in this browser, on this device. Clearing the browser's site data erases it, so take a backup now and then.":"This browser blocks saving, so progress is lost when you close the page. Copy a backup first."}</p></div>
+  <div class="wrap"><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><section><h2>Take a backup</h2><p>It holds your ticks, notes and review dates. Anyone you give it to can read your notes.</p><div class="row" style="margin-top:14px"><button class="btn solid" id="bcopy" data-b="copy" ${off()}>Copy backup</button>${solo?`<button class="btn" id="bfile" data-b="file" ${off()}>Download file</button>`:""}</div><textarea id="bout" readonly hidden aria-label="Your backup"></textarea></section>
+  <section><h2>Bring one in</h2><p>Use this to move to another device, account or copy. It adds to what is here. Where both have something, the newer one wins.</p><textarea id="bin" aria-label="Paste a backup" placeholder="Paste a backup here" ${off()}></textarea><div class="row" style="margin-top:12px"><button class="btn solid" id="badd" data-b="add" ${off()}>Add this progress</button><label class="btn" style="cursor:pointer">Choose a file<input type="file" id="bpick" accept=".json,application/json,text/plain" style="position:absolute;opacity:0;width:1px" ${off()}></label></div><p id="bmsg" role="status" style="margin-top:12px;font-weight:600">${esc(told)}</p></section></div>
+  ${other?`<section><h2>Progress in this browser</h2><p>This browser also holds progress for ${other} stop${other>1?"s":""}, made without your account.</p><button class="btn" id="bmine" data-b="mine" style="margin-top:14px">Add it to my account</button></section>`:""}
+  ${!solo&&!col&&ready?`<section><h2>Save to a Claude account</h2><p>If you're signed in and allowed to save here, your progress can follow you between devices.</p><button class="btn" id="bacc" data-b="account" style="margin-top:14px">Try account saving</button></section>`:""}</div>`}
+async function backupClick(b){const k=b.dataset.b;
+  if(k==="copy"){try{await navigator.clipboard.writeText(pack());b.textContent="Copied"}catch{const o=$("#bout");o.hidden=false;o.value=pack();o.focus();o.select();b.textContent="Select and copy below"}setTimeout(()=>b.textContent="Copy backup",2500);return}
+  if(k==="file"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pack()],{type:"application/json"}));a.download="build-your-own-x-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return}
+  if(k==="account"){ls("byox-mode",null);state={};ready=false;say("Loading your progress…");boot();draw();return}
+  if(k==="add"){const text=$("#bin").value;told=text.trim()?restore(text):"Paste a backup first.";if(!/^Added/.test(told)){$("#bmsg").textContent=told;return}}
+  if(k==="mine")told=`Added progress for ${merge(stored())} stops.`;
+  draw();told=""}
+
+async function boot(){
+  if(!window.claude?.use||ls("byox-mode")==="local")return local();
+  const me=++run;
+  const slow=setTimeout(()=>{if(!ready&&me===run){say("Still looking for your saved progress");$("#solo").hidden=false}},6000);
+  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]).catch(()=>[]);
+  const uid=db&&user?await user.id():null;
+  if(me!==run)return clearTimeout(slow);
+  if(!uid){clearTimeout(slow);return local()}
+  col=db.collection("data/users/"+uid);
+  stop=col.onSnapshot(s=>{
+    if(me!==run)return;
+    const seen={};s.docs.forEach(d=>seen[d.id]=d.data());
+    if(!s.metadata.fromCache)for(const id in state)if(!seen[id]&&!dirty.has(id)&&!busy.has(id))delete state[id];
+    let diff=false;for(const id in seen)if(!dirty.has(id)&&!busy.has(id)&&(seen[id].at||0)>=(state[id]?.at||0)){if(seen[id].at!==state[id]?.at)diff=true;state[id]=seen[id]}
+    if(!s.metadata.fromCache&&!ready){clearTimeout(slow);ready=true;$("#solo").hidden=true;drafts();say("Saved");diff=true}
+    if(diff&&!/TEXTAREA|SELECT/.test(document.activeElement?.tagName)&&document.activeElement?.type!=="search"&&document.activeElement?.type!=="range")draw();
+  },()=>{if(me!==run)return;clearTimeout(slow);ready=false;say("Lost connection to your progress. Reopen the page to keep editing");draw()});
+}
+
+/* ---- progress ---- */
+const steps=i=>isP(i)?LOOP.map(l=>l[0]):i.do.map((_,n)=>"d"+n);
+const got=(i,n)=>doc(i.id).q?.[n]?.l>0;
+function prog(i){const st=steps(i),d=doc(i.id),a=st.filter(k=>d.s?.[k]).length,b=i.q.filter((_,n)=>got(i,n)).length;return{a,b,p:(a+b)/(st.length+i.q.length),done:a===st.length&&b===i.q.length}}
+const midnight=(n=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d.getTime()};
+const due=()=>I.flatMap(i=>i.q.map((q,n)=>({i,n,r:doc(i.id).q?.[n]}))).filter(x=>x.r&&x.r.due<=Date.now()).sort((a,b)=>a.r.due-b.r.due);
+const bar=p=>`<span class="bar"><i style="width:${Math.round(p*100)}%"></i></span>`;
+const off=()=>ready?"":"disabled";
+const kind=i=>isP(i)?`Project, ${i.size.toLowerCase()}`:"Foundation";
+const nextUp=()=>I.find(i=>(all||i.core)&&!prog(i).done)||I.find(i=>!prog(i).done);
+
+/* ---- views ---- */
+function route(){
+  const n=nextUp(),done=I.filter(i=>prog(i).done).length,rev=due().length,read=T.filter(t=>doc(t.doc).t?.[t.id]).length,np=n&&prog(n);
+  return `<div class="band wrap"><div class="hero"><div><h1>Build your own X</h1><div class="num big">${done}<small>of ${I.length} understood<br>${read} of ${T.length} tutorials done</small></div></div>
+  <div class="next">${n?`<p>${np.p?"Carry on with":"Next stop"}</p><h2>${esc(n.name)}</h2><p>${esc(n.idea)}</p>${bar(np.p)}<div class="row"><a class="btn" href="#${n.id}">${np.p?"Continue":"Start"}</a>${rev?`<a class="btn line" href="#review">Review ${rev} question${rev>1?"s":""}</a>`:""}</div>`:`<h2>Every stop is understood</h2><p>Keep the reviews going, or pick a second tutorial and rebuild a project in another language.</p>`}</div></div></div>
+  <div class="wrap"><div class="head"><div><h2>The route</h2><p class="mute">Each stage opens with the fundamentals its projects need.</p></div>
+  <div class="seg" role="group" aria-label="How much to show"><button id="core" data-all="0" aria-pressed="${!all}">Core ${I.filter(i=>i.core).length}</button><button id="every" data-all="1" aria-pressed="${all}">All ${I.length}</button></div></div>
+  ${S.map(([t,g],s)=>{const L=I.filter(i=>i.stage===s&&(all||i.core));if(!L.length)return"";const d=L.filter(i=>prog(i).done).length;
+    return `<div class="stage"><div class="num">${d}<span> of ${L.length}</span></div><div><h2>${t}</h2><p class="mute">${g}</p><div class="stops">${L.map(i=>{const p=prog(i);return `<a class="stop ${i===n?"now":""} ${p.done?"done":""}" href="#${i.id}"><b>${esc(i.name)}</b><span>${p.done?"Understood":kind(i)+(i.core?"":", optional")}</span>${bar(p.p)}</a>`}).join("")}</div></div></div>`}).join("")}
+  <div class="head"><h2>How to take on a project</h2></div><div class="loop">${LOOP.map(l=>`<div><h3>${l[1]}</h3><p>${l[2]}</p></div>`).join("")}</div>
+  <p class="mute" style="margin-top:22px">A stop counts as understood when its steps are ticked and you've answered all its questions from memory at least once.</p></div>`}
+
+function question(i,n,rev){
+  const k=i.id+"-"+n,r=doc(i.id).q?.[n],can=!r||r.due<=Date.now(),show=open[k];
+  const when=r&&(r.due<=Date.now()?"Due now":`Back on ${new Date(r.due).toLocaleDateString(undefined,{day:"numeric",month:"short"})}`);
+  return `<div class="q">${rev?`<a class="small" href="#${i.id}">${esc(i.name)}</a>`:""}<p>${esc(i.q[n][0])}</p>${show?`<p class="ans">${esc(i.q[n][1])}</p>`:""}
+  <div class="row">${show?(can?`<button class="btn solid" id="g-${k}" data-g="${k}" ${off()}>I had it</button><button class="btn" id="m-${k}" data-m="${k}" ${off()}>I missed it</button>`:`<button class="btn" id="o-${k}" data-o="${k}">Hide answer</button>`):`<button class="btn" id="o-${k}" data-o="${k}">Show answer</button>`}
+  ${r?`<span class="small mute">${r.l?"":"Missed last time. "}${when}</span>`:""}</div></div>`}
+
+function tut(t){return `<div class="t"><label class="tick"><input type="checkbox" id="${t.doc}-${t.id}" data-t="${t.id}" data-doc="${t.doc}" aria-label="Done: ${esc(t.t)}" ${doc(t.doc).t?.[t.id]?"checked":""} ${off()}></label><a href="${esc(t.u)}">${esc(t.t)}</a><span>${esc(t.l)}${t.k?", "+esc(t.k):""}</span></div>`}
+
+function item(i){
+  const d=doc(i.id),p=prog(i),list=T.filter(t=>t.c===i.cat),first=list.find(t=>t.t.includes(i.start)),prev=I[I.indexOf(i)-1],nx=I[I.indexOf(i)+1];
+  const tick=(k,label)=>`<label class="tick"><input type="checkbox" id="s-${k}" data-s="${k}" data-doc="${i.id}" ${d.s?.[k]?"checked":""} ${off()}><span>${label}</span></label>`;
+  const note=(k,ph)=>`<textarea id="n-${k}" data-n="${k}" data-doc="${i.id}" aria-label="${esc(ph)}" placeholder="${esc(ph)}" ${off()}>${esc(d.n?.[k])}</textarea>`;
+  const extra={predict:`<p>${esc(i.predict)}</p>`,build:isP(i)?`<ul class="plain">${i.do.map((x,n)=>`<li style="padding:0">${tick("m"+n,esc(x))}</li>`).join("")}</ul>`:"",break:`<p>${esc(i.break)}</p>`};
+  return `<div class="band wrap"><p>${esc(S[i.stage][0])} / ${kind(i)}</p><h1 style="margin:8px 0 14px">${esc(i.name)}</h1><p style="font-size:18px">${esc(i.idea)}</p><div style="max-width:520px;margin-top:22px">${bar(p.p)}<p class="small" style="margin-top:6px">${p.done?"Understood":`${p.a} of ${steps(i).length} steps, ${p.b} of ${i.q.length} questions`}</p></div>
+  <div class="row" style="margin-top:20px"><button class="btn" id="coach" data-copy="${i.id}" data-kind="coach">Copy coach prompt</button><p class="small" style="flex:1 1 260px">Paste it into a new AI chat to work on this stop. It carries your progress and notes, so you can stop and pick up any time.</p></div><textarea id="coachout" readonly hidden aria-label="Coach prompt" style="color:var(--ink)"></textarea></div>
+  <div class="wrap"><div class="two"><div>
+  <section><h2>${isP(i)?"Work through it":"Practise"}</h2>${isP(i)?LOOP.map(l=>`<div class="step">${tick(l[0],`<b>${l[1]}</b>`)}<div class="in">${extra[l[0]]||`<p>${l[2]}</p>`}${note(l[0],l[3])}</div></div>`).join(""):i.do.map((x,n)=>tick("d"+n,esc(x))).join("")+note("own","Explain this topic in your own words, as if to a friend")}</section>
+  ${i.lab?`<section><h2>Try it</h2><div data-lab="${i.lab}"></div></section>`:""}
+  <section><h2>Test yourself</h2><p class="mute" style="margin-bottom:16px">Answer out loud before you look. What you know comes back in days, then weeks.</p>${i.q.map((_,n)=>question(i,n)).join("")}</section></div>
+  <aside><section><h2>What to learn</h2><ul class="plain">${i.learn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
+  ${i.needs?`<section><h2>Know this first</h2><ul class="plain">${i.needs.map(x=>`<li><a href="#${x}">${esc(by[x].name)}</a>${prog(by[x]).done?` <span class="mute small">understood</span>`:""}</li>`).join("")}</ul></section>`:""}
+  ${first?`<section><h2>Start with</h2><p><a href="${esc(first.u)}"><b>${esc(first.t)}</b></a></p><p class="mute small" style="margin-top:4px">${esc(first.l)}. Use it to check your thinking, not to copy from.</p></section>`:""}
+  <section><h2>Get examined</h2><p>Copy a prompt that makes an AI question you on this topic without giving answers away. It includes your notes.</p><button class="btn" id="copy" data-copy="${i.id}" data-kind="examiner" style="margin-top:14px">Copy examiner prompt</button><textarea id="copyout" readonly hidden aria-label="Examiner prompt"></textarea></section></aside></div>
+  ${list.length?`<section class="tuts"><h2>Tutorials in the repo (${list.length})</h2>${list.map(tut).join("")}</section>`:""}
+  <div class="row" style="justify-content:space-between">${prev?`<a class="btn" href="#${prev.id}">Back: ${esc(prev.name)}</a>`:"<span></span>"}${nx?`<a class="btn" href="#${nx.id}">Next: ${esc(nx.name)}</a>`:""}</div></div>`}
+
+function review(){const L=due(),seen=I.reduce((a,i)=>a+Object.keys(doc(i.id).q||{}).length,0),tot=I.reduce((a,i)=>a+i.q.length,0);
+  return `<div class="band wrap"><h1>${L.length?`${L.length} question${L.length>1?"s":""} due`:"Nothing due"}</h1><p style="margin-top:12px">${L.length?"Answer from memory first. Getting one wrong is useful: it comes back tomorrow.":seen?"You're up to date. Questions come back after 1, 3, 7, 21 and 60 days.":"Questions you answer on a stop come back here after 1, 3, 7, 21 and 60 days."}</p></div>
+  <div class="wrap" style="padding-top:32px">${L.slice(0,20).map(x=>question(x.i,x.n,1)).join("")}${L.length>20?`<p class="note">Showing the oldest 20. The rest appear as you answer.</p>`:""}<p class="mute" style="margin-top:20px">${seen} of ${tot} questions started.</p>${L.length?"":`<a class="btn solid" style="margin-top:16px" href="#${(nextUp()||I[0]).id}">Go to ${esc((nextUp()||I[0]).name)}</a>`}</div>`}
+
+const opts=(L,v,a)=>`<option value="">${a}</option>`+L.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+function tutorials(){
+  const langs=[...new Set(T.flatMap(t=>t.l.split(" / ")))].sort((a,b)=>a.localeCompare(b)),cats=[...new Set(T.map(t=>t.c))];
+  return `<div class="band wrap"><h1>All ${T.length} tutorials</h1><p style="margin-top:12px">Everything in the repo's README. One finished and explained beats five followed.</p></div><div class="wrap" style="padding-top:28px"><div class="filters">
+  <label>Search<input type="search" id="fs" data-f="s" value="${esc(filters.s)}"></label><label>Language<select id="fl" data-f="l">${opts(langs,filters.l,"Any")}</select></label><label>Project<select id="fc" data-f="c">${opts(cats,filters.c,"Any")}</select></label><label>Status<select id="fd" data-f="d">${opts(["To do","Done"],filters.d,"Any")}</select></label></div><div id="list" class="tuts"></div></div>`}
+function list(){
+  const s=filters.s.trim().toLowerCase(),L=T.filter(t=>(!s||(t.t+" "+t.c+" "+t.l).toLowerCase().includes(s))&&(!filters.l||t.l.split(" / ").includes(filters.l))&&(!filters.c||t.c===filters.c)&&(!filters.d||!!doc(t.doc).t?.[t.id]===(filters.d==="Done")));
+  const cats=[...new Set(L.map(t=>t.c))];
+  $("#list").innerHTML=L.length?`<p class="mute" style="margin-bottom:18px">${L.length} shown</p>`+cats.map(c=>{const i=I.find(x=>x.cat===c),R=L.filter(t=>t.c===c);return `<section><h2>${i?`<a href="#${i.id}">${esc(c)}</a>`:esc(c)}</h2>${R.map(tut).join("")}</section>`}).join(""):`<p>No tutorials match. Try a shorter search or another language.</p><button class="btn" id="clr" data-clear="1" style="margin-top:14px">Clear filters</button>`}
+
+/* ---- labs ---- */
+const fmt=x=>x.toLocaleString(undefined,{maximumFractionDigits:x<10?2:0});
+function time(l){ // l = log10 of nanoseconds
+  if(l>27)return"beyond the universe's age";const v=10**l;
+  for(const [u,n] of [["years",3.156e16],["days",8.64e13],["hours",3.6e12],["min",6e10],["s",1e9],["ms",1e6],["µs",1e3]])if(v>=n)return(v/n>=1e6?(v/n).toExponential(0).replace("e+","e"):fmt(v/n))+" "+u;return fmt(v)+" ns"}
+const LABS={
+growth(el){el.innerHTML=`<h3>How work grows</h3><p>One nanosecond per step. Move the size and watch which shapes survive.</p><label>Input size: <b id="gn"></b><input type="range" id="gr" min="1" max="9" step="1" value="6"></label><div id="gb"></div>`;
+  const go=()=>{const e=+el.querySelector("#gr").value,n=10**e,lg=Math.log2(n);el.querySelector("#gn").textContent=n.toLocaleString();
+    el.querySelector("#gb").innerHTML=[["log n",Math.log10(lg)],["n",e],["n log n",e+Math.log10(lg)],["n²",2*e],["2ⁿ",n*Math.log10(2)]].map(([t,l])=>`<div class="g"><b>${t}</b>${bar(Math.min(1,Math.max(.01,l/18)))}<span>${time(l)}</span></div>`).join("")+`<p class="small mute">Each bar is on a log scale: a little longer means many times slower.</p>`};
+  el.querySelector("#gr").oninput=go;go()},
+amdahl(el){el.innerHTML=`<h3>What a speed-up is worth</h3><p>Pick how much of the run one part takes, then how much faster you make it.</p><label>Share of the run: <b id="ap"></b><input type="range" id="ar" min="5" max="95" step="5" value="20"></label><label>That part gets faster by: <b id="as"></b><input type="range" id="at" min="1" max="100" value="10"></label><div id="ab"></div>`;
+  const go=()=>{const p=el.querySelector("#ar").value/100,s=+el.querySelector("#at").value,t=1-p+p/s;el.querySelector("#ap").textContent=Math.round(p*100)+"%";el.querySelector("#as").textContent=s+"×";
+    el.querySelector("#ab").innerHTML=`<div class="g"><b>Before</b>${bar(1)}<span>100%</span></div><div class="g"><b>After</b>${bar(t)}<span>${fmt(Math.round(t*100))}%</span></div><p><b>${(1/t).toFixed(2)}× faster overall.</b> Even at infinite speed this part can only give you ${(1/(1-p)).toFixed(2)}×.</p>`};
+  el.querySelectorAll("input").forEach(x=>x.oninput=go);go()},
+cache(el){el.innerHTML=`<h3>Rows, columns and the cache</h3><p>A 16 × 16 grid stored row by row. Eight neighbours share one cache line. Red had to be fetched from memory. The rest was already in the cache.</p><div class="row"><div class="seg" role="group" aria-label="Walk order"><button data-w="r" aria-pressed="true">By rows</button><button data-w="c" aria-pressed="false">By columns</button></div></div><label>Cache holds: <b id="cn"></b><input type="range" id="cr" min="2" max="24" step="2" value="8"></label><p id="ct"></p><div class="cells" id="cb"></div>`;
+  let w="r";const go=()=>{const cap=+el.querySelector("#cr").value,c=[],out=Array(256);let miss=0;
+    for(let a=0;a<16;a++)for(let b=0;b<16;b++){const k=w==="r"?a*16+b:b*16+a,l=k>>3,at=c.indexOf(l);if(at<0){miss++;out[k]="m";if(c.length===cap)c.shift()}else{out[k]="h";c.splice(at,1)}c.push(l)}
+    el.querySelector("#cn").textContent=cap+" lines";el.querySelector("#ct").innerHTML=`<b>${miss} of 256 reads miss</b> (${(miss/2.56).toFixed(1)}%).${w==="c"?cap<16?" A column touches 16 lines, more than fit, so each is gone before you return.":" All 16 lines of a column now fit, so columns cost the same as rows.":""}`;
+    el.querySelector("#cb").innerHTML=out.map(x=>`<i class="${x}"></i>`).join("");el.querySelectorAll("[data-w]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.w===w))};
+  el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{w=b.dataset.w;go()});el.querySelector("#cr").oninput=go;go()},
+search(el){const A=[2,5,8,12,16,23,29,34,41,47,52,58,63,71,80,94];
+  el.innerHTML=`<h3>An invariant you can watch</h3><p>Binary search promises: if the target exists, it is still in the bright cells. Step through, then switch on the bug.</p><div class="row"><label>Target <select id="bt" style="width:auto">${[...A,60].map(x=>`<option value="${x}" ${x===63?"selected":""}>${x}${x===60?" (not there)":""}</option>`).join("")}</select></label><button class="btn solid" id="bs">Step</button><button class="btn" id="br">Restart</button></div><label class="tick"><input type="checkbox" id="bb"><span>Plant a bug: write lo = mid, not lo = mid + 1</span></label><div class="arr" id="ba"></div><p id="bm" role="status" style="min-height:3em"></p>`;
+  const q=s=>el.querySelector(s);let lo,hi,mid,msg,end;
+  const show=()=>{q("#ba").innerHTML=A.map((x,k)=>`<span class="${k===mid?"mid":k<lo||k>=hi?"out":""}">${x}</span>`).join("");q("#bm").textContent=msg;q("#bs").disabled=end};
+  const reset=()=>{lo=0;hi=16;mid=-1;end=false;msg="16 cells could hold the target.";show()};
+  q("#bs").onclick=()=>{const t=+q("#bt").value,size=hi-lo;
+    if(lo>=hi){end=true;mid=-1;msg=A[lo]===t?`Found ${t} at index ${lo}.`:`${t} isn't in the array, and the invariant proves it.`;if(A[lo]===t){hi=lo+1;mid=lo}return show()}
+    mid=(lo+hi)>>1;const m=A[mid];if(m<t){lo=q("#bb").checked?mid:mid+1}else hi=mid;
+    if(hi-lo===size){end=true;msg=`Stuck. ${m} is below ${t}, but lo = mid didn't shrink the range. The invariant holds and the loop never ends.`}
+    else msg=`${m} ${m<t?"is below "+t+", so everything up to it is out":"is not below "+t+", so nothing after it can be the first match"}. ${hi-lo} left.`;show()};
+  q("#br").onclick=reset;q("#bt").onchange=reset;q("#bb").onchange=reset;reset()}};
+function labs(){return `<div class="band wrap"><h1>Labs</h1><p style="margin-top:12px">Predict what each one will show before you touch it.</p></div><div class="wrap" style="padding-top:32px"><div class="labs">${["search","growth","amdahl","cache"].map(l=>`<div data-lab="${l}"></div>`).join("")}</div></div>`}
+
+/* ---- drawing and events ---- */
+let last="";
+function draw(){
+  const h=location.hash.slice(1),v=by[h]?h:["review","tutorials","labs","backup"].includes(h)?h:"route",moved=v!==last;
+  const f=document.activeElement?.id,y=scrollY;if(moved){open={};last=v}
+  main.innerHTML=by[v]?item(by[v]):{route,review,tutorials,labs,backup}[v]();
+  if(v==="tutorials")list();
+  main.querySelectorAll("[data-lab]").forEach(e=>{e.className="lab";LABS[e.dataset.lab](e)});
+  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  nav();if(moved)scrollTo(0,0);else{scrollTo(0,y);if(f)document.getElementById(f)?.focus({preventScroll:true})}
+}
+const nav=()=>{const n=due().length;$("#nrev").textContent=n?`Review (${n})`:"Review"};
+addEventListener("hashchange",draw);
+$("#solo").onclick=()=>goLocal();
+main.addEventListener("change",async e=>{const x=e.target,d=x.dataset;
+  if(x.id==="bpick"){if(!x.files[0])return;told=restore(await x.files[0].text());draw();told="";return}
+  if(d.s)change(d.doc,o=>{(o.s??={})[d.s]=x.checked});
+  else if(d.t){change(d.doc,o=>{o.t??={};if(x.checked)o.t[d.t]=1;else o.t[d.t]=0});return}
+  else if(d.f){filters[d.f]=x.value;list();return}else return;draw()});
+main.addEventListener("input",e=>{const x=e.target,d=x.dataset;
+  if(d.n)change(d.doc,o=>{(o.n??={})[d.n]=x.value},700);else if(d.f==="s"){filters.s=x.value;list()}});
+main.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.all){all=d.all==="1";ls("byox-all",d.all);draw()}
+  else if(d.o){open[d.o]=!open[d.o];draw()}
+  else if(d.g||d.m){const k=d.g||d.m,c=k.lastIndexOf("-"),id=k.slice(0,c),n=k.slice(c+1);
+    change(id,o=>{const l=o.q?.[n]?.l||0;(o.q??={})[n]=d.g?{l:l+1,due:midnight(DAYS[Math.min(l,4)])}:{l:0,due:midnight(1)}});open[k]=false;draw()}
+  else if(d.b)backupClick(b)
+  else if(d.clear){filters={s:"",l:"",c:"",d:""};draw()}
+  else if(d.copy){const coach=d.kind==="coach",t=(coach?coachPrompt:prompt_)(by[d.copy]);
+    try{await navigator.clipboard.writeText(t);b.textContent="Copied"}
+    catch{const o=$(coach?"#coachout":"#copyout");o.hidden=false;o.value=t;o.focus();o.select();b.textContent="Select and copy below"}
+    setTimeout(()=>b.textContent=`Copy ${d.kind} prompt`,2500)}});
+const notes=i=>Object.entries(doc(i.id).n||{}).filter(x=>x[1]?.trim()).map(([k,v])=>`${k==="own"?"My explanation":(LOOP.find(l=>l[0]===k)||[k,k])[1]}:\n${v.trim()}`).join("\n\n");
+function coachPrompt(i){const d=doc(i.id),w=notes(i),box=(k,t)=>`- [${d.s?.[k]?"x":" "}] ${t}`,miss=i.q.filter((_,n)=>!got(i,n)).map(q=>"- "+q[0]);
+  const work=isP(i)?LOOP.map(l=>box(l[0],l[1]+": "+(l[0]==="predict"?i.predict:l[0]==="break"?i.break:l[2]))+(l[0]==="build"?"\n"+i.do.map((x,n)=>"  "+box("m"+n,x)).join("\n"):"")).join("\n"):i.do.map((x,n)=>box("d"+n,x)).join("\n");
+  return `Be my coach for "${i.name}". I want to understand it from first principles, and I write the core code myself.
+
+The idea: ${i.idea}
+Topics: ${i.learn.join(", ")}.
+
+My progress (x means done):
+${work}
+
+How to work with me:
+- If you don't know my language and level yet, ask first.
+- Start at the first unfinished step. One step at a time.
+- Before I run or measure anything, make me state a prediction.
+- Review my code: point to where a problem is and ask what happens there. Don't rewrite it.
+- If I'm stuck, give the smallest useful hint. Give the full answer only if I ask for it twice.
+- You may write plumbing, such as test scaffolding and benchmarks, but not the core idea.
+- When I stop, sum up in a few lines I can paste into my notes: what I did, what I learned, what's next.
+${miss.length?`\nI should be able to answer these by the end. Don't answer them for me:\n${miss.join("\n")}\n`:""}${w?`\nMy notes so far:\n\n${w}\n`:""}`}
+function prompt_(i){const w=notes(i);
+  return `Act as my examiner on "${i.name}". I'm learning it from first principles${isP(i)?" by building a small one myself":""}.
+
+Rules:
+- Ask one question at a time and wait for my answer.
+- Start easy, then go deeper: why it works, what it costs, when it breaks.
+- Don't give me the answer. If I'm stuck, give the smallest useful hint.
+- If I'm wrong, give an example that shows the problem and let me fix it.
+- After eight questions, list what I understand, what I don't, and one exercise for my weakest point.
+
+Cover: ${i.learn.join(", ")}.
+${w?`\nThese are my notes. Look for mistakes and gaps, and ask about them.\n\n${w}\n`:""}`}
+draw();boot();
+}
+</script></body></html>

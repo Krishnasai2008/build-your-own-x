@@ -1,4 +1,6 @@
-"""Regenerate tutorials.js from the repo's README. Run: python3 dashboard/sync.py"""
+"""Regenerate tutorials.js from the repo's README, then the single-file copy to share.
+
+Run: python3 dashboard/sync.py"""
 import json, re
 from pathlib import Path
 
@@ -22,3 +24,12 @@ for line in (here.parent / "README.md").read_text(encoding="utf-8").splitlines()
 out = ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows)
 (here / "tutorials.js").write_text(f"// Generated from README.md by sync.py. Do not edit.\nwindow.TUTORIALS = [\n{out}\n];\n", encoding="utf-8")
 print(len(rows), "tutorials")
+
+page = (here / "index.html").read_text(encoding="utf-8")
+for name in ("tutorials.js", "content.js"):
+    tag = f'<script src="{name}"></script>'
+    assert page.count(tag) == 1, tag
+    code = (here / name).read_text(encoding="utf-8").replace("</script", "<\\/script")
+    page = page.replace(tag, f"<script>\n{code}</script>")
+(here / "build-your-own-x.html").write_text(page, encoding="utf-8")
+print("build-your-own-x.html", len(page) // 1024, "KB")
